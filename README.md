@@ -52,7 +52,8 @@ Pra atualizar, é só subir os arquivos de novo (ou dar commit e push).
 
 - A ficha salva sozinha, 1,5 s depois de cada mudança. Ela só sobe pra nuvem depois que o personagem tiver nome.
 - **Nuvem → Código desta ficha:** é o que abre a ficha em outro aparelho. O jogador guarda o código e só passa pro mestre.
-- **Em outro aparelho:** abrir a ficha, tocar em **Já tenho ficha (abrir com código)** e colar o código.
+- **Em outro aparelho:** abrir a ficha, tocar em **Já tenho ficha** e colar o código.
+- **Ficha feita no arquivo HTML antigo:** no arquivo antigo, clicar em **Copiar backup**. No site, tocar em **Já tenho ficha** (ou em **Nuvem**), colar em "Trazer ficha do arquivo antigo" e clicar em **Trazer ficha**.
 - Se a ficha for editada em dois aparelhos ao mesmo tempo, vale a última que salvou.
 
 ## Observações

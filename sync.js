@@ -66,7 +66,10 @@
         : `<p class="dim small">Esta ficha ainda não foi pra nuvem.</p><div class="row2"><button id="uz-now" class="prim">Enviar agora</button></div>`) : ''}
       <hr>
       <label><span class="lab">Abrir ficha de outro aparelho</span><input id="uz-in" placeholder="cole o código aqui" autocomplete="off"></label>
-      <div class="row2"><button id="uz-load">Abrir</button><button class="ghost" data-x>Fechar</button></div>`;
+      <div class="row2"><button id="uz-load">Abrir</button></div>
+      <hr>
+      <label><span class="lab">Trazer ficha do arquivo antigo</span><textarea id="uz-bk" placeholder="no arquivo antigo: Copiar backup, e cole aqui" style="min-height:90px"></textarea></label>
+      <div class="row2"><button id="uz-imp">Trazer ficha</button><button class="ghost" data-x>Fechar</button></div>`;
   }
 
   btn.onclick = () => { renderDlg(); dlg.showModal() };
@@ -74,7 +77,7 @@
   if (es && ON) {
     const b2 = document.createElement('button');
     b2.type = 'button'; b2.style.marginLeft = '8px';
-    b2.textContent = 'Já tenho ficha (abrir com código)';
+    b2.textContent = 'Já tenho ficha';
     b2.onclick = () => { renderDlg(); dlg.showModal() };
     es.after(b2);
   }
@@ -83,6 +86,7 @@
     if (e.target.id === 'uz-copy') { try { await navigator.clipboard.writeText(codeOf(UZ.C)); UZ.toast('Código copiado') } catch (er) { getSelection().selectAllChildren(document.getElementById('uz-code')) } }
     if (e.target.id === 'uz-now') { last = ''; await push(); renderDlg() }
     if (e.target.id === 'uz-load') await loadCode(document.getElementById('uz-in').value.trim());
+    if (e.target.id === 'uz-imp') importBackup(document.getElementById('uz-bk').value.trim());
   });
 
   /* ---------- envio ---------- */
@@ -124,6 +128,18 @@
       localSave(); UZ.renderAll(); dlg.close(); location.hash = 'ficha';
       UZ.toast('Ficha aberta'); status('salvo');
     } catch (e) { UZ.toast(/chave/.test(e.message) ? 'Código errado' : 'Não deu pra abrir a ficha') }
+  }
+
+  /* ---------- trazer ficha do HTML antigo (botão "Copiar backup") ---------- */
+  function importBackup(txt) {
+    let c;
+    try { c = JSON.parse(txt) } catch (e) { UZ.toast('Esse texto não é um backup válido'); return }
+    if (!c || typeof c !== 'object' || !('attrs' in c)) { UZ.toast('Esse texto não é um backup válido'); return }
+    delete c.cloud;
+    c.id = Math.random().toString(36).slice(2, 9);
+    UZ.DB.chars[c.id] = c; UZ.setC(c);
+    UZ.save(); UZ.renderAll(); dlg.close(); location.hash = 'ficha';
+    UZ.toast(c.nome ? 'Ficha trazida. Já está indo pra nuvem.' : 'Ficha trazida. Dê um nome pra ela ir pra nuvem.');
   }
 
   /* ---------- ao abrir a página: puxa versão mais nova ---------- */
