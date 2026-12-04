@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vila dos Caramujos</title>
+<meta name="description" content="Fichas da campanha Vila dos Caramujos · Antonina, litoral do Paraná.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0b0a;--panel:#151310;--ink:#ece5d6;--dim:#a79f90;--line:#3d362e;--red:#c8402f;--pd:#8fb0c4}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Spectral,Georgia,serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#sp{position:fixed;left:50%;top:50%;width:150vmax;height:150vmax;transform:translate(-50%,-50%);opacity:.07;pointer-events:none}
+#sp path{fill:none;stroke:var(--ink);stroke-width:.45}
+@media (prefers-reduced-motion:no-preference){#sp{animation:turn 240s linear infinite}@keyframes turn{to{transform:translate(-50%,-50%) rotate(-360deg)}}}
+main{position:relative;max-width:900px;margin:0 auto;padding:12vh max(18px,4vw) 60px;display:flex;flex-direction:column;gap:28px}
+.kicker{font-family:"IM Fell English",serif;font-style:italic;color:var(--dim);margin:0}
+h1{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;font-size:clamp(46px,9vw,92px);line-height:.95;margin:0}
+.lede{max-width:52ch;color:var(--dim);margin:0}
+.cards{display:grid;grid-template-columns:minmax(0,420px);gap:16px;margin-top:10px}
+a.card{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:22px 22px 20px;transition:border-color .2s,transform .2s}
+a.card:hover{border-color:var(--dim);transform:translateY(-2px)}
+a.card:focus-visible{outline:2px solid var(--pd);outline-offset:3px}
+a.card h2{font-family:"IM Fell English SC",serif;font-weight:400;font-size:30px;margin:0 0 6px}
+a.card p{margin:0;color:var(--dim);font-size:15px}
+a.card .go{display:inline-block;margin-top:14px;font-size:15px;border-bottom:1px solid var(--line)}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding-top:14px;margin-top:20px}
+footer a{color:var(--dim)}
+</style>
+</head>
+<body>
+<svg id="sp" viewBox="-100 -100 200 200" aria-hidden="true"><path id="spp"/></svg>
+<main>
+  <div>
+    <p class="kicker">Antonina · litoral do Paraná</p>
+    <h1>Vila dos<br>Caramujos</h1>
+  </div>
+  <p class="lede">Um bairro pequeno na ponta da baía, entre o mangue e o farol. Abra a ficha do seu personagem.</p>
+  <div class="cards">
+    <a class="card" href="ficha.html">
+      <h2>Morador</h2>
+      <p>Você nasceu ou vive há anos na Vila. Conhece as ruas, as pessoas e o que não se fala em voz alta.</p>
+      <span class="go">Abrir ficha →</span>
+    </a>
+  </div>
+  <footer>
+    <span>Sistema: Ordem Paranormal 2 (playtest) + Engenharia Reversa.</span>
+    <a href="mestre.html">mestre</a>
+  </footer>
+</main>
+<script>
+// espiral de Arquimedes desenhada no fundo
+let d='',a=0;for(;a<Math.PI*2*11;a+=.04){const r=a*1.45;d+=(d?'L':'M')+(r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)}
+document.getElementById('spp').setAttribute('d',d);
+</script>
+</body>
+</html>
