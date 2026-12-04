@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha de Personagem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for players at the table, hushed horror
+   IDEA a horror manga page in nanquim: bone ink on black paper, hand-inked frames, spirals in the margins
+   PICTURE the character sheet itself, with a large hatched spiral standing in for the portrait
+   COLOUR black paper, bone ink, blood red for PV, cold tide-grey for PD, profile tints
+   TYPE IM Fell English SC display + Spectral text
+   LAYOUT sheet frame first (identity + attributes left, portrait right), skills in two columns; phone stacks, nav moves to a bottom bar */
+:root{color-scheme:dark;--bg:#0c0b0a;--panel:#151310;--panel2:#1c1915;--ink:#ece5d6;--dim:#a79f90;--line:#3d362e;--red:#c8402f;--pv:#d0503c;--pd:#8fb0c4;--exe:#c8553c;--ana:#6b95c6;--vig:#7fa25f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Spectral,Georgia,serif;overflow-x:clip;padding-bottom:80px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#bgspiral{position:fixed;right:-18vmax;top:-10vmax;width:80vmax;height:80vmax;opacity:.06;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:20px max(16px,3vw) 40px}
+h1,h2,h3,.fell{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;letter-spacing:0}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:0}
+h2{font-size:30px;line-height:1.1;margin:0 0 12px}
+h3{font-size:21px;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--ink)}
+.dim{color:var(--dim)}
+.small{font-size:14px}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.die:focus-visible{outline:2px solid var(--pd);outline-offset:2px}
+button.prim{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.ghost{background:transparent}
+button.mini{min-height:36px;min-width:36px;padding:2px 8px}
+input,select,textarea{background:#100f0d;border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-size:16px;min-height:44px}
+textarea{width:100%;min-height:84px;resize:vertical}
+label{display:block}
+.lab{font-size:14px;color:var(--dim);display:block;margin-bottom:4px}
+.frame{position:relative;background:var(--panel);padding:26px clamp(16px,3vw,36px);margin-bottom:22px}
+.frame::before{content:"";position:absolute;inset:0;border:2px solid var(--ink);filter:url(#ink);pointer-events:none;opacity:.9}
+.frame::after{content:"";position:absolute;inset:7px;border:1px solid var(--ink);filter:url(#ink);pointer-events:none;opacity:.45}
+.tag{display:inline-block;background:var(--ink);color:var(--bg);font-family:"IM Fell English SC",serif;font-size:19px;padding:1px 12px 2px;clip-path:polygon(1% 8%,99% 0,100% 88%,3% 100%);margin-bottom:8px}
+.sec{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec .n{color:var(--dim);font-size:15px}
+/* nav */
+nav.rail{position:fixed;z-index:20;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;background:#0f0e0ccc;border:1px solid var(--line);border-radius:30px;padding:8px}
+nav.rail a{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;color:var(--ink);position:relative;text-decoration:none}
+nav.rail a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6}
+nav.rail a.on{background:var(--ink);color:var(--bg)}
+nav.rail a span{position:absolute;right:58px;background:var(--ink);color:var(--bg);font-size:14px;padding:2px 10px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+nav.rail a:hover span,nav.rail a:focus-visible span{opacity:1}
+@media(max-width:900px){nav.rail{top:auto;bottom:0;right:0;left:0;transform:none;flex-direction:row;justify-content:space-around;border-radius:0;border-width:1px 0 0;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}nav.rail a{width:auto;flex:1;height:56px;border-radius:8px;flex-direction:column;gap:2px}nav.rail a span{position:static;opacity:1;background:none;color:inherit;padding:0;font-size:12px}nav.rail a.on{background:var(--panel2);color:var(--ink)}}
+@media(min-width:901px){.wrap{padding-right:96px}}
+.view{display:none}.view.on{display:block}
+/* top bar */
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.top .grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sample{border:1px dashed var(--dim);padding:8px 12px;border-radius:4px;font-size:14px;color:var(--dim);margin-bottom:14px}
+/* header of sheet */
+.head{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}.portrait{order:-1;max-width:220px;margin:0 auto}}
+.namein{font-family:"IM Fell English SC",serif;font-size:clamp(30px,4.6vw,46px);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;width:100%;padding:2px 0;line-height:1.1}
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0 18px}
+.meta label{flex:1 1 150px}
+.meta input,.meta select{width:100%}
+.prof{font-family:"IM Fell English SC",serif;font-size:19px;color:#fff;border:0}
+.prof.executor{background:var(--exe)}.prof.analista{background:var(--ana)}.prof.vigilante{background:var(--vig)}
+.core{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:560px){.core{grid-template-columns:minmax(0,1fr)}}
+.attrs{display:grid;gap:8px}
+.attr{display:flex;align-items:center;justify-content:flex-end;gap:12px;font-family:"IM Fell English SC",serif;font-size:30px;line-height:1}
+.attr:nth-child(2){padding-right:22px}.attr:nth-child(3){padding-right:44px}
+@media(max-width:560px){.attr{justify-content:space-between}.attr:nth-child(n){padding-right:0}}
+.res{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center}
+.bar .k{font-family:"IM Fell English SC",serif;font-size:30px;line-height:1}
+.track{height:26px;border:1px solid var(--line);position:relative;background:#0e0d0b}
+.fill{position:absolute;inset:0 auto 0 0;transition:width .25s}
+.pv .fill{background:linear-gradient(90deg,#6e1b12,var(--pv))}.pd .fill{background:linear-gradient(90deg,#2b4250,var(--pd))}
+.track b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 0 4px #000,0 0 2px #000}
+.pm{display:flex;gap:4px;align-items:center}
+.maxin{width:64px;min-height:36px;padding:4px 6px}
+.pips{display:flex;gap:5px;flex-wrap:wrap}
+.pip{width:30px;height:14px;border:1px solid var(--dim);background:transparent;border-radius:2px;padding:0;min-height:0}
+.pip.f{background:var(--ink)}
+.pip.sp{width:22px;height:22px;border-radius:50%}
+.pip.sp.f{background:var(--red);border-color:var(--red)}
+.box{border:1px solid var(--line);padding:10px 12px;border-radius:4px;background:#12100e}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.portrait{position:relative;aspect-ratio:3/4;border:1px solid var(--line);background:#0e0d0b;overflow:hidden;cursor:pointer}
+.portrait img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15)}
+.portrait svg{width:100%;height:100%}
+.portrait .hint{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;font-size:13px;color:var(--dim);background:#0c0b0ae0;text-align:center}
+.spin{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){.spin,.fill{transition:none}}
+/* dice */
+.die{display:inline-flex;width:34px;height:34px;flex:none;background:none;border:0;padding:0;min-height:0;cursor:pointer;position:relative}
+.die svg{width:100%;height:100%;overflow:visible}
+.die text{font:600 11px Spectral,serif}
+.die.big{width:46px;height:46px}.die.big text{font-size:12px}
+.d4 polygon,.d4 rect{fill:none;stroke:#6f675b}.d4 text{fill:#8e8678}
+.d6 polygon,.d6 rect{fill:none;stroke:var(--ink)}.d6 text{fill:var(--ink)}
+.d8 polygon{fill:var(--ink);stroke:var(--ink)}.d8 text{fill:var(--bg)}
+.d10 polygon{fill:var(--red);stroke:var(--red)}.d10 text{fill:#fff}
+.d12 polygon{fill:#7d1a10;stroke:var(--ink)}.d12 text{fill:#fff}
+.d20 polygon{fill:#000;stroke:var(--red)}.d20 text{fill:var(--red)}
+.die polygon,.die rect{stroke-width:1.6;stroke-linejoin:round}
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:34px}
+@media(max-width:700px){.skills{grid-template-columns:minmax(0,1fr)}}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;border-bottom:1px solid #26221d;padding:3px 0}
+.sk .nm{background:none;border:0;padding:6px 0;text-align:left;font-family:"IM Fell English SC",serif;font-size:19px;min-height:40px}
+.sk .nm:hover{color:#fff;text-decoration:underline;text-decoration-color:var(--dim)}
+.sk .at{font-size:14px;color:var(--dim);width:74px;white-space:nowrap}
+.sk.sub{padding-left:18px}.sk.sub .nm{font-size:17px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--dim);margin-top:12px;align-items:center}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend .die{width:24px;height:24px;cursor:default}
+/* budget */
+.budget{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.bud{border:1px solid var(--line);padding:8px 12px;border-radius:4px;font-size:15px}
+.bud b{font-size:22px;font-family:"IM Fell English SC",serif;font-weight:400}
+.bud.ok{border-color:var(--vig)}.bud.bad{border-color:var(--red)}
+.bud .st{float:right;font-size:14px}
+.ok .st{color:var(--vig)}.bad .st{color:var(--red)}
+/* abilities */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--ink);padding:12px 14px 14px;position:relative;background:#12100e}
+.card.pas{border-width:0 0 0 3px;border-color:var(--dim)}
+.card h3{display:inline-block;background:var(--ink);color:var(--bg);padding:0 10px;font-size:18px;clip-path:polygon(0 6%,100% 0,98% 100%,2% 94%)}
+.card .src{font-size:13px;color:var(--dim);margin-left:8px}
+.card .x{position:absolute;right:6px;top:6px;min-height:32px;min-width:32px;padding:0;background:none;border:0;color:var(--dim);font-size:20px}
+.card p{font-size:15px;margin:6px 0 0}
+.card .cost{font-size:14px;color:var(--pd)}
+.card .act{margin-top:10px}
+/* relations */
+.rel{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto auto;gap:8px;align-items:center;margin-bottom:8px}
+@media(max-width:640px){.rel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}}
+.rel input{width:100%}
+.circ{display:flex;gap:4px}
+.circ button{width:30px;height:30px;min-height:0;border-radius:50%;padding:0;background:transparent;border:1px solid var(--dim)}
+.circ button.f{background:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+/* roll sheet */
+#roll{position:fixed;z-index:30;left:50%;bottom:0;transform:translate(-50%,105%);width:min(560px,100%);background:var(--panel);border:1px solid var(--ink);border-bottom:0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));transition:transform .25s;box-shadow:0 -10px 40px #000}
+#roll.on{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#roll{transition:none}}
+#roll .rh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#roll .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#roll .opts select,#roll .opts input{width:100%}
+.res-dice{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}
+.rd{text-align:center;font-size:13px;color:var(--dim)}
+.rd .v{display:block;font-family:"IM Fell English SC",serif;font-size:34px;line-height:1;color:var(--ink)}
+.rd.null .v{text-decoration:line-through;text-decoration-color:var(--red);color:#6f675b}
+.rd.fear .v{color:var(--red)}
+.verdict{font-family:"IM Fell English SC",serif;font-size:32px;line-height:1.1}
+.verdict.s{color:var(--ink)}.verdict.f{color:var(--dim)}.verdict.c{color:#fff;text-shadow:0 0 12px var(--pd)}.verdict.ff{color:var(--red)}
+.tot{font-size:15px;color:var(--dim)}
+/* guide */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tabs button{border-radius:30px;font-family:"IM Fell English SC",serif;font-size:18px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 16px}
+th{text-align:left;font-family:"IM Fell English SC",serif;font-weight:400;font-size:17px;border-bottom:1px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid #2a251f;padding:7px 8px;vertical-align:top}
+td:first-child{white-space:nowrap;font-weight:600}
+details{border:1px solid var(--line);border-radius:4px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-family:"IM Fell English SC",serif;font-size:19px}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+ol.steps>li::before{content:counter(s);font-family:"IM Fell English SC",serif;font-size:44px;line-height:1;color:var(--dim);text-align:right}
+.house{border-left:3px solid var(--red);padding:8px 14px;background:#1a1210;margin:10px 0}
+.toast{position:fixed;z-index:40;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:4px;display:none}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid #2a251f}.stack td{display:flex;gap:12px;border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l);flex:0 0 6.5em;color:var(--dim);font-weight:400}}
+
+/* assistente de criação */
+.prog{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:14px 0 18px}
+.prog button{flex:none;min-height:36px;border-radius:30px;font-size:14px;padding:4px 12px;background:transparent;color:var(--dim)}
+.prog button.done{color:var(--ink);border-color:var(--dim)}
+.prog button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wnav{position:sticky;bottom:12px;z-index:5;display:flex;gap:10px;justify-content:space-between;align-items:center;background:#100f0de8;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 8px 24px #0008}
+@media(max-width:900px){.wnav{bottom:74px}}
+.werr{color:var(--red);font-size:15px;flex:1;text-align:center}
+.opts3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.opt{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;width:100%;background:#12100e;border:1px solid var(--line);border-radius:4px;padding:14px 16px;cursor:pointer;color:var(--ink);font-size:15px;line-height:1.5}
+.opt:hover{border-color:var(--dim)}
+.opt.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:#1d1a16}
+.opt .ot{font-family:"IM Fell English SC",serif;font-size:22px;display:block;margin-bottom:4px}
+.opt .os{color:var(--dim);font-size:14px;display:block}
+.opt .ap{color:var(--dim);font-size:14px;display:block;margin-top:6px}
+.opt.sel .ot::after{content:" ✓";color:var(--vig)}
+.big{font-family:"IM Fell English SC",serif;font-size:clamp(30px,5vw,44px);line-height:1}
+.counter{display:inline-flex;gap:8px;align-items:baseline;border:1px solid var(--line);padding:6px 14px;border-radius:4px;margin:0 8px 8px 0}
+.counter.ok{border-color:var(--vig)}.counter.bad{border-color:var(--red)}
+.attrrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.attrrow .an{font-family:"IM Fell English SC",serif;font-size:28px}
+.attrrow .ad{font-size:14px;color:var(--dim);grid-column:1/-1;margin-top:-6px}
+.pk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;width:100%;background:transparent;border:0;border-bottom:1px solid #26221d;border-radius:0;padding:6px 0;min-height:48px}
+.pk .pn{font-family:"IM Fell English SC",serif;font-size:19px;display:block;line-height:1.1}
+.pk .pd2{font-size:13px;color:var(--dim);display:block}
+.pk.sub{padding-left:16px}
+.pk[disabled]{opacity:.55;cursor:default}
+.empty{text-align:center;padding:40px 16px}
+.empty svg{width:min(260px,60vw);height:auto}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid #26221d;padding:8px 0}
+.eq .en{font-family:"IM Fell English SC",serif;font-size:19px}
+.eq .et{font-size:14px;color:var(--dim)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:0 10px;font-size:13px;color:var(--dim);margin-left:6px;white-space:nowrap}
+.foot{color:var(--dim);font-size:14px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+.card .apr{font-size:14px;color:#6f675b;margin-top:6px}
+.card .apr.on{color:var(--pd)}
+.card .lvl{position:absolute;right:44px;top:8px;font-size:13px}
+/* animações */
+nav.rail .ind{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;background:var(--ink);z-index:0;transition:transform .5s cubic-bezier(.34,1.5,.5,1),width .35s,height .35s;pointer-events:none}
+nav.rail.noanim .ind{transition:none}
+nav.rail a{z-index:1;transition:color .3s}
+nav.rail a.on{background:none;color:var(--bg)}
+@media(max-width:900px){nav.rail .ind{border-radius:10px;background:var(--panel2);box-shadow:inset 0 -2px 0 var(--ink)}nav.rail a.on{background:none;color:var(--ink)}}
+.tabs,.prog{position:relative}
+.tabs button,.prog button{position:relative;z-index:1;transition:color .3s}
+.tabs button.on,.prog button.on{background:transparent;color:var(--bg);border-color:transparent}
+.tind{position:absolute;left:0;top:0;border-radius:30px;background:var(--ink);z-index:0;pointer-events:none;transition:transform .45s cubic-bezier(.34,1.45,.5,1),width .35s,height .35s}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-12deg)}100%{transform:scale(1)}}
+@keyframes pick{0%{transform:scale(1)}40%{transform:scale(1.025)}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes verdictIn{0%{opacity:0;letter-spacing:.2em;filter:blur(3px)}100%{opacity:1;letter-spacing:0;filter:none}}
+.view.enter{animation:viewIn .38s cubic-bezier(.2,.7,.2,1) both}
+.view.enter .cards>*,.view.enter .opts3>*,.view.enter .frame{animation:fadeUp .45s cubic-bezier(.2,.7,.2,1) both}
+.view.enter .frame:nth-child(3),.view.enter .cards>*:nth-child(2),.view.enter .opts3>*:nth-child(2){animation-delay:.05s}
+.view.enter .frame:nth-child(4),.view.enter .cards>*:nth-child(3),.view.enter .opts3>*:nth-child(3){animation-delay:.1s}
+.view.enter .frame:nth-child(5),.view.enter .cards>*:nth-child(4),.view.enter .opts3>*:nth-child(4){animation-delay:.15s}
+.view.enter .cards>*:nth-child(n+5),.view.enter .opts3>*:nth-child(n+5){animation-delay:.2s}
+#wbody.sl{animation:slideL .35s cubic-bezier(.2,.7,.2,1) both}
+#wbody.sr{animation:slideR .35s cubic-bezier(.2,.7,.2,1) both}
+#gbody.sw,#hbody.sw{animation:fadeUp .3s ease both}
+.die.pop{animation:pop .35s ease}
+.opt.sel{animation:pick .3s ease}
+.pip{transition:background .2s,border-color .2s}
+#bgspiral{animation:spin 300s linear infinite}
+.toast{animation:toastIn .3s ease}
+#r-out .verdict{animation:verdictIn .45s .5s ease both}
+#r-out .tot,#r-out p{animation:fadeIn .3s .65s both}
+.rd .v{display:inline-block;min-width:1ch}
+.rd.null .v{transition:color .3s .5s}
+.counter .big{display:inline-block}
+.counter.bump .big{animation:pop .3s ease}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>
+<svg id="bgspiral" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+
+<nav class="rail" aria-label="Seções">
+  <span class="ind" aria-hidden="true"></span>
+  <a href="#ficha" data-v="ficha"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Ficha</span></a>
+  <a href="#criar" data-v="criar"><svg viewBox="0 0 24 24"><path d="M12 12c0-1 1-1.6 1.8-1.2 1.4.6 1.2 2.7-.2 3.4-2 1-4.3-.5-4.5-2.7-.3-3 2.8-5.2 5.7-4.4 3.8 1 5 5.6 2.7 8.6-2.8 3.6-8.6 3.3-11-.5"/></svg><span>Criar</span></a>
+  <a href="#habilidades" data-v="habilidades"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M14 5h5v5M5 5l14 14M5 14v5h5"/></svg><span>Habilidades</span></a>
+  <a href="#guia" data-v="guia"><svg viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></svg><span>Guia rápido</span></a>
+</nav>
+
+<div class="wrap">
+
+<!-- ============ FICHA ============ -->
+<section class="view" id="v-ficha">
+  <div id="emptystate" class="empty" hidden>
+    <svg viewBox="-100 -100 200 200" id="emptyspiral" aria-hidden="true"></svg>
+    <h1 style="margin-top:18px">Nenhuma ficha ainda</h1>
+    <p class="dim" style="max-width:46ch;margin:10px auto 18px">A ficha te leva passo a passo: quem você é, perfil, vocação, atributos, perícias, vida, equipamento e relações.</p>
+    <button class="prim" data-go="criar">Criar meu personagem</button>
+  </div>
+  <div id="sheet">
+  <div class="top">
+    <div class="grp">
+      <label for="charsel" class="dim small" style="display:inline">Personagem</label>
+      <select id="charsel"></select>
+      <button data-go="criar">Nova ficha</button>
+    </div>
+    <div class="grp">
+      <button id="editbtn" aria-pressed="false">Editar ficha</button>
+      <button id="endscene" class="ghost" title="Zera Ímpeto e Análise">Fim de cena</button>
+      <button id="exportbtn" class="prim">Enviar pro mestre</button>
+    </div>
+  </div>
+  <div id="budgetbox"></div>
+
+  <div class="frame">
+    <div class="head">
+      <div>
+        <input id="f-nome" class="namein" aria-label="Nome do personagem" placeholder="Nome">
+        <div class="meta">
+          <label><span class="lab">Perfil</span><select id="f-perfil" class="prof"><option value="executor">Executor</option><option value="analista">Analista</option><option value="vigilante">Vigilante</option></select></label>
+          <label><span class="lab">Vocação</span><input id="f-vocacao"></label>
+          <label style="flex:0 1 90px"><span class="lab">Nível</span><input id="f-nivel" type="number" min="1" max="10"></label>
+          <label><span class="lab">Jogador</span><input id="f-jogador"></label>
+        </div>
+        <p class="small dim" id="patline" style="margin-top:-6px"></p>
+        <div class="core">
+          <div class="attrs" id="attrs"></div>
+          <div class="res">
+            <div class="bar pv"><span class="k">PV</span><div class="track"><div class="fill" id="pvfill"></div><b id="pvtxt"></b></div><div class="pm"><button class="mini" data-res="pv" data-d="-1" aria-label="Perder 1 PV">−</button><button class="mini" data-res="pv" data-d="1" aria-label="Recuperar 1 PV">+</button></div></div>
+            <div class="bar pd"><span class="k">PD</span><div class="track"><div class="fill" id="pdfill"></div><b id="pdtxt"></b></div><div class="pm"><button class="mini" data-res="pd" data-d="-1" aria-label="Perder 1 PD">−</button><button class="mini" data-res="pd" data-d="1" aria-label="Recuperar 1 PD">+</button></div></div>
+            <div id="maxedit" class="row small" hidden>
+              <label class="row">PV máx <input id="f-pvmax" class="maxin" type="number" min="1"></label>
+              <label class="row">PD máx <input id="f-pdmax" class="maxin" type="number" min="1"></label>
+              <select id="f-dist" aria-label="Distribuição de PV e PD"><option value="forte">Forte</option><option value="equilibrado">Equilibrado</option><option value="resoluto">Resoluto</option></select>
+              <button class="mini" id="calcmax">Recalcular</button>
+            </div>
+            <div id="profres" class="box"></div>
+            <div class="box">
+              <div class="row" style="justify-content:space-between"><span class="fell" style="font-size:20px">Dado de pavor</span>
+                <select id="f-pavor" aria-label="Dado de pavor"><option value="">Nenhum</option><option>d6</option><option>d8</option><option>d10</option><option>d12</option></select></div>
+              <p class="small dim" style="margin:4px 0 0">Rola junto em todo teste e anula os dados menores que ele. Se tirar 1, o medo passa.</p>
+            </div>
+            <div class="box">
+              <div class="row" style="justify-content:space-between"><span class="fell" style="font-size:20px">Marcas</span><div class="pips" id="espiral"></div></div>
+              <p class="small dim" style="margin:4px 0 0">Só marque quando o mestre mandar.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="portrait" id="portrait" role="button" tabindex="0" aria-label="Trocar retrato"></div>
+      <input type="file" id="photoin" accept="image/*" hidden>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="sec"><span class="tag">Perícias</span></div>
+    <p class="small dim">Toque no nome pra rolar atributo + perícia. No modo edição, toque no dado pra subir o passo (depois do d12 volta pro d4).</p>
+    <div class="skills" id="skills"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="frame">
+    <div class="sec"><span class="tag">Habilidades</span></div>
+    <div class="sec"><span class="fell" style="font-size:20px">Ativas</span><span class="n" id="nact"></span></div>
+    <div class="cards" id="cact"></div>
+    <div class="sec" style="margin-top:18px"><span class="fell" style="font-size:20px">Passivas</span><span class="n" id="npas"></span></div>
+    <div class="cards" id="cpas"></div>
+    <p class="small dim" style="margin-top:12px">Treinamento (níveis 3, 5, 7 e 9) ensina uma habilidade nova ou aprimora uma que você tem. No modo edição aparece o botão de aprimorar. Habilidades novas estão na aba <a href="#habilidades">Habilidades</a>.</p>
+    <details style="margin-top:12px"><summary>Escrever uma habilidade</summary>
+      <p class="small dim" style="margin:8px 0">Pra algo que o mestre liberou e não está na lista.</p>
+      <div class="two"><label><span class="lab">Nome</span><input id="nh-nome" style="width:100%"></label><label><span class="lab">Tipo</span><select id="nh-tipo" style="width:100%"><option value="ativa">Ativa</option><option value="passiva">Passiva</option></select></label></div>
+      <label style="margin-top:10px;max-width:260px"><span class="lab">Custo, se tiver</span><input id="nh-custo" style="width:100%"></label>
+      <label style="margin-top:10px"><span class="lab">O que faz</span><textarea id="nh-txt"></textarea></label>
+      <button id="nh-add" style="margin-top:8px">Adicionar</button>
+    </details>
+  </div>
+
+  <div class="frame">
+    <div class="sec"><span class="tag">Equipamento</span><span class="n" id="eqinfo"></span></div>
+    <div id="eqlist"></div>
+    <div class="row" id="eqadd" style="margin-top:10px" hidden><select id="eqsel" aria-label="Item"></select><button id="eqbtn">Adicionar</button></div>
+    <details id="eqcustom" style="margin-top:12px" hidden><summary>Criar um item</summary><div class="two" style="margin-top:8px"><label><span class="lab">Nome</span><input id="sci-n" style="width:100%"></label><label><span class="lab">Custo em espaços</span><select id="sci-c" style="width:100%"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label></div><div class="two" style="margin-top:10px"><label><span class="lab">Dano, se for arma (ex.: +1)</span><input id="sci-d" style="width:100%"></label><label><span class="lab">O que faz</span><input id="sci-t" style="width:100%"></label></div><button id="sci-add" style="margin-top:10px">Adicionar item</button></details>
+    <label style="margin-top:12px"><span class="lab">Coisas do dia a dia (não custam nada)</span><textarea id="f-itens"></textarea></label>
+  </div>
+
+  <div class="frame">
+    <div class="sec"><span class="tag">Relações</span></div>
+    <p class="small dim">Uma linha por pessoa: um sentimento e o grau de 0 a 3. Cada relação pode ser invocada uma vez por missão; descreva o sentimento quando invocar.</p>
+    <div id="rels"></div>
+    <button id="addrel">Adicionar relação</button>
+  </div>
+
+  <div class="frame">
+    <div class="sec"><span class="tag">Quem é você</span></div>
+    <div class="two">
+      <label><span class="lab">Quem é você</span><textarea id="f-quem"></textarea></label>
+      <label><span class="lab">Por que não vai embora</span><textarea id="f-porque"></textarea></label>
+    </div>
+    <label style="margin-top:12px"><span class="lab">Anotações e pistas</span><textarea id="f-notas"></textarea></label>
+    <div class="sec" style="margin-top:16px"><span class="fell" style="font-size:20px">Só pro mestre</span></div>
+    <div class="two">
+      <label><span class="lab">Do que tem medo</span><textarea id="f-medo"></textarea></label>
+      <label><span class="lab">Quem ama na cidade</span><textarea id="f-ama"></textarea></label>
+    </div>
+    <label style="margin-top:12px"><span class="lab">Um segredo</span><textarea id="f-segredo"></textarea></label>
+  </div>
+
+  <div class="frame">
+    <div class="sec"><span class="tag">Guardar e trocar</span></div>
+    <p class="small dim">A ficha fica salva só neste navegador. Copie o backup pra levar pra outro aparelho.</p>
+    <div class="row">
+      <button id="copyjson">Copiar backup</button>
+      <button id="delchar" class="ghost">Apagar esta ficha</button>
+    </div>
+    <label style="margin-top:12px"><span class="lab">Colar backup pra importar</span><textarea id="importtxt"></textarea></label>
+    <button id="importbtn" style="margin-top:8px">Importar</button>
+  </div>
+  </div>
+  <div id="exportbox" hidden style="margin-top:14px"><span class="lab">Não deu pra copiar sozinho. Selecione e copie:</span><textarea id="exporttxt" style="min-height:200px"></textarea></div>
+</section>
+
+<!-- ============ CRIAR ============ -->
+<section class="view" id="v-criar">
+  <h1>Criando seu personagem</h1>
+  <div class="prog" id="wprog" aria-label="Etapas"></div>
+  <div class="frame" id="wbody"></div>
+  <div class="wnav"><button id="wback">Voltar</button><span class="werr" id="werr" role="alert"></span><button class="prim" id="wnext">Próximo</button></div>
+</section>
+
+<!-- ============ HABILIDADES ============ -->
+<section class="view" id="v-habilidades">
+  <h1>Habilidades</h1>
+  <p class="dim" style="max-width:62ch;margin-top:10px">No nível 1 você tem a habilidade do perfil e a da vocação. As outras do seu perfil, e a de qualquer vocação, você aprende com Treinamento.</p>
+  <div class="row" style="margin:16px 0"><input id="habq" placeholder="Buscar: PD, Mente, cura, ataque…" style="flex:1 1 220px" aria-label="Buscar habilidade"></div>
+  <div class="tabs" id="htabs"></div>
+  <div class="frame" id="hbody"></div>
+</section>
+
+<!-- ============ GUIA ============ -->
+<section class="view" id="v-guia">
+  <h1>Guia rápido</h1>
+  <div class="tabs" id="gtabs" role="tablist" style="margin-top:16px"></div>
+  <div class="frame" id="gbody"></div>
+</section>
+
+<p class="foot">Regras de teste, investigação, combate, medo, relações, ferimentos e descanso: playtest oficial de Ordem Paranormal RPG 2 (Arquivos Secretos). Criação de personagem, perfis, vocações e equipamento: <a href="https://docs.google.com/document/d/1U2jUspTwIHEEfyUiQ56PrenSTD1UiBynnZshUOlrrtA">A Engenharia Reversa Definitiva do Ordem 2</a> (material de fã, não oficial). Vocações Ocultista, Militar e Policial ficam de fora nesta mesa.</p>
+</div>
+
+<div id="roll" role="dialog" aria-label="Rolagem" aria-modal="false">
+  <div class="rh"><h2 id="r-title" style="margin:0">Teste</h2><button class="ghost mini" id="r-close" aria-label="Fechar">✕</button></div>
+  <div class="opts">
+    <label><span class="lab">Atributo</span><select id="r-attr"><option value="F">Físico</option><option value="M">Mente</option><option value="E">Emoção</option></select></label>
+    <label><span class="lab">DT</span><input id="r-dt" type="number" value="7" min="0"></label>
+    <label><span class="lab">Passos na perícia</span><select id="r-steps"><option value="-2">−2 passos</option><option value="-1">−1 passo</option><option value="0" selected>nenhum</option><option value="1">+1 passo</option><option value="2">+2 passos</option></select></label>
+    <label><span class="lab">Dado bônus</span><select id="r-bonus"><option value="">nenhum</option><option>d4</option><option>d6</option><option>d8</option><option>d10</option><option>d12</option></select></label>
+  </div>
+  <button class="prim" id="r-go" style="width:100%">Rolar</button>
+  <div id="r-out" aria-live="polite"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const LAD=['d4','d6','d8','d10','d12'];
+const ix=d=>LAD.indexOf(d);
+const faces=d=>parseInt(String(d).slice(1),10)||0;
+const step=(d,n)=>LAD[Math.max(0,Math.min(LAD.length-1,ix(d)+n))];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const replay=(el,cls)=>{if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
+function pillTabs(box){if(!box)return;const on=box.querySelector('button.on');let ind=box.querySelector('.tind');if(!ind){ind=document.createElement('span');ind.className='tind';ind.setAttribute('aria-hidden','true')}box.prepend(ind);if(!on||!on.offsetWidth){ind.style.opacity=on?1:0;return}
+const nx={x:on.offsetLeft,y:on.offsetTop,w:on.offsetWidth,h:on.offsetHeight};const pv=box._pv;const put=r=>{ind.style.transform=`translate(${r.x}px,${r.y}px)`;ind.style.width=r.w+'px';ind.style.height=r.h+'px'};
+ind.style.opacity=1;if(pv&&!RM){ind.style.transition='none';put(pv);void ind.offsetWidth;ind.style.transition=''}put(nx);box._pv=nx}
+function moveInd(anim){const nav=document.querySelector('nav.rail');const a=nav.querySelector('a.on');const ind=nav.querySelector('.ind');if(!a)return;nav.classList.toggle('noanim',!anim);ind.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`;ind.style.width=a.offsetWidth+'px';ind.style.height=a.offsetHeight+'px'}
+const pop=sel=>{const el=document.querySelector(sel);if(el)replay(el,'pop')};
+const ATTR={F:'Físico',M:'Mente',E:'Emoção'};
+const ATTRD={F:'Força, coordenação, velocidade e fôlego.',M:'Raciocínio, estudo e os sentidos.',E:'Força de vontade, presença e instinto.'};
+const SCALE={d4:'abaixo da média',d6:'média humana',d8:'acima da média',d10:'dos melhores da região',d12:'ápice humano'};
+const SKSCALE={d4:'destreinado',d6:'treinado',d8:'veterano',d10:'expert',d12:'grão-mestre'};
+
+/* ---------- regras (A Engenharia Reversa Definitiva do Ordem 2) ---------- */
+const PAT=[{n:'Iniciante',max:'d6'},{n:'Veterano',max:'d8'},{n:'Elite',max:'d10'},{n:'Lenda',max:'d12'}];
+const patIx=n=>n>=8?3:n>=5?2:n>=2?1:0;
+const DIST={forte:{n:'Forte',pv:4,pd:2},equilibrado:{n:'Equilibrado',pv:3,pd:3},resoluto:{n:'Resoluto',pv:2,pd:4}};
+const LEVELS=[[1,'Habilidade de perfil e de vocação'],[2,'—'],[3,'Treinamento'],[4,'Aumento de atributo'],[5,'Treinamento'],[6,'—'],[7,'Treinamento'],[8,'Aumento de atributo'],[9,'Treinamento'],[10,'—']];
+
+const PER=[
+['acrobacia','Acrobacia','F','Equilíbrio, saltos, cair sem se quebrar. É o teste de Defender-se.'],
+['aptidao','Aptidão','M','Conhecimento de um campo. Cada especialidade tem o próprio dado.'],
+['atletismo','Atletismo','F','Correr, saltar, escalar, nadar, remar.'],
+['carisma','Carisma','E','Convencer na conversa ou na lábia.'],
+['crime','Crime','F','Furtar, abrir fechadura, falsificar documento.'],
+['disciplina','Disciplina','E','Estudar, se concentrar, aguentar susto. Teste de trauma é Emoção + Disciplina.'],
+['enganacao','Enganação','E','Mentir, se disfarçar, seduzir, fintar.'],
+['furtividade','Furtividade','F','Se esconder, passar sem ser visto nem ouvido.'],
+['intimidar','Intimidar','E','Assustar, coagir.'],
+['intuicao','Intuição','E','Sexto sentido pra pessoas e lugares. Recapitular usa Intuição.'],
+['inspecionar','Inspecionar','M','Documentos, arquivos, bancos de dados, analisar evidência.'],
+['luta','Luta','F','Atacar desarmado ou com arma corpo a corpo.'],
+['maquinas','Máquinas','M','Operar e consertar máquinas, dirigir carro, moto, barco.'],
+['medicina','Medicina','M','Primeiros socorros e tratamento.'],
+['ocultismo','Ocultismo','M','Saber sobre o paranormal.'],
+['percepcao','Percepção','M','Notar coisas pela visão, audição e olfato; revistar lugares.'],
+['pontaria','Pontaria','F','Atacar com arma de arremesso ou de disparo.'],
+['sobrevivencia','Sobrevivência','M','Acampar, rastrear, lidar com bicho bravo, mato, mangue e mar.'],
+['tecnologia','Tecnologia','M','Celular, computador, câmera, invadir rede.'],
+['vigor','Vigor','F','Fôlego, veneno, aguentar ferimento. Teste de lesão é Físico + Vigor.']];
+const APT=[['artes','Artes','música, dança, escrita, pintura, atuação'],['atualidades','Atualidades','esporte, TV, cultura pop'],['exatas','Exatas','matemática, física, química, biologia'],['humanas','Humanas','história, geografia, filosofia, línguas'],['religiao','Religião','santos, mitos, profecias, rituais da igreja'],['tatica','Tática','estratégia, formação militar']];
+const allSkillKeys=()=>[...PER.filter(p=>p[0]!=='aptidao').map(p=>p[0]),...APT.map(a=>'apt:'+a[0])];
+const skName=k=>k.startsWith('apt:')?'Aptidão ('+APT.find(a=>a[0]===k.slice(4))[1]+')':PER.find(p=>p[0]===k)[1];
+
+const H=(nome,tipo,custo,texto,aprim,extra)=>({nome,tipo,custo,texto,aprim,...(extra||{})});
+const PERFIL={
+executor:{nome:'Executor',lema:'Age primeiro, pensa depois',cor:'var(--exe)',desc:'Impulsivo e teimoso: tira força dos próprios fracassos e tenta de novo até dar certo.',
+ hab:H('Ímpeto','ativa','','Barra de 3 espaços; cada teste que você falha enche 1. Apague espaços como ação livre: 1 dá +d4 num teste; 3 sobem um atributo em 1 passo até o fim da cena; 3 dão uma ação extra num conflito. A barra esvazia no fim da cena.','Barra de 5 espaços, e 2 espaços também podem virar +d8 num teste.',{max:'Barra de 7 espaços, e cada falha enche 2.'}),
+ habs:[H('Carregar Ímpeto','ativa','2 PD','Uma vez por rodada, gaste 2 PD pra encher 1 espaço de Ímpeto.','Também pode gastar 5 PD pra encher 2 de uma vez.'),
+ H('Estoico','passiva','','+d4 em testes de trauma. Na primeira vez em cada cena que fizer um, recupere 6 PD.','+d6 e recupera 9 PD.'),
+ H('Força Bruta','passiva','','Falhar em Examinar não te custa PD.','Num desafio de acesso, gaste 3 PD pra tentar de novo na mesma ação.'),
+ H('Ímpeto Controlado','ativa','','Pode apagar Ímpeto pra somar dados bônus depois de já ter rolado.','Pode somar esse bônus na RA em vez do total.'),
+ H('Ímpeto Fervilhante','passiva','','No começo de cada cena, encha 1 espaço de Ímpeto.','Encha 2.'),
+ H('Incansável','ativa','5 PV','Uma vez por cena de conflito, gaste 5 PV pra ganhar uma ação extra.','Uma vez por rodada.'),
+ H('Retaliação','passiva','','Uma vez por rodada, quando perder PV, encha 1 espaço de Ímpeto.','Vale também quando perder PD.'),
+ H('Tenacidade','passiva','','+d4 em testes de lesão, e você não fica inconsciente enquanto está morrendo.','+d6, valendo também na tabela de lesões.')]},
+analista:{nome:'Analista',lema:'Pensa antes de agir',cor:'var(--ana)',desc:'Calmo e ponderado: demora pra agir, mas quando age é com precisão.',
+ hab:H('Análise','ativa','','Gaste uma ação pra ganhar 2 marcadores (máximo 4). Depois de rolar um teste, cada marcador gasto muda um dado em +1 ou −1, sem passar do máximo do dado. Os que sobrarem somem no fim da cena.','Ganha 3 por ação, máximo 6.',{max:'Ganha 4 por ação, máximo 8.'}),
+ habs:[H('Amor pela Descoberta','passiva','','Ao Examinar um ponto de interesse e descobrir algo novo, recupere 1 PD.','2 PD por informação.'),
+ H('Análise Instintiva','passiva','','Comece cada cena com 2 marcadores de análise.','Na primeira vez por cena que gastar marcadores, cada um muda o dado em até 2.'),
+ H('Análise Rápida','ativa','1 PD','Uma vez por rodada, como ação livre, gaste 1 PD pra ganhar 1 marcador.','Ou 3 PD pra ganhar 2.'),
+ H('Leitura de Combate','passiva','','Quando usar uma ação pra Defender-se, ganhe 1 marcador.','Ganhe 2.'),
+ H('Olhar Infalível','ativa','2 PD','Num teste de Examinar, gaste 2 PD pra rolar de novo um dos dados.','Uma rerrolagem grátis por teste.'),
+ H('Ponto Fraco','passiva','','Ao fazer um ataque, ganhe 1 marcador.','Ganhe 2.'),
+ H('Prever Ataque','ativa','','Ao sofrer um ataque, gaste marcadores pra baixar os dados do atacante: pode reduzir a RA e até cancelar um crítico.','Cada marcador baixa até 2.'),
+ H('Racionalidade Inflexível','passiva','','Use Mente no lugar de Emoção pra calcular seus PD e como atributo de Disciplina.','Em qualquer teste, gaste 2 PD pra trocar o atributo por Mente.')]},
+vigilante:{nome:'Vigilante',lema:'Pronto pra agir a qualquer momento',cor:'var(--vig)',desc:'Atento e esperto: quase nunca é pego desprevenido, e se adapta sob pressão.',
+ hab:H('Prontidão','ativa','2 PD','Uma vez por rodada, quando você ou alguém em alcance curto testa, gaste 2 PD pra rolar de novo um dado que não deu 1. Em combate, pode agir na fase da sua ação ou numa posterior, depois de alguém daquela fase já ter rolado.','Escolhe um ou mais dados pra rolar de novo.',{max:'Pode rolar de novo dados que deram 1.'}),
+ habs:[H('Antecipação Tática','ativa','2 PD','No começo de um combate, gaste 2 PD pra ganhar uma rodada agindo antes de todo mundo.','A rodada vem de graça.'),
+ H('Aproveitar Brecha','passiva','','Quando alguém erra um ataque em você, ou você vence um teste oposto de ataque, ganhe +d6 nos testes contra esse ser na próxima rodada.','O bônus vira d10.'),
+ H('Eclético','ativa','1 PD','Num teste, gaste 1 PD pra subir a perícia 1 passo, até o máximo do seu patamar.','Pode subir vários passos de uma vez.'),
+ H('Esquiva','ativa','','Uma vez por rodada, ao sofrer um ataque, teste Acrobacia contra ele como ação livre. Vencendo, evita.','+d6 nesse teste.'),
+ H('Guardião','ativa','2 PD','+1 PV por patamar. Uma vez por rodada, gaste 2 PD pra virar o alvo de um ataque contra um aliado em alcance curto.','+3 PV por patamar.'),
+ H('Interrupção Estratégica','ativa','2 PD','Uma vez por cena, gaste 2 PD pra agir durante a ação de um inimigo, antes dela acontecer. Se ela ficar impossível, ele perde a ação.','Uma vez por rodada.'),
+ H('Planejamento Defensivo','passiva','','Você e os aliados ganham +d6 no primeiro teste de Vigor e de Disciplina de cada cena de conflito.','Também +d6 no primeiro teste de qualquer tipo no conflito.'),
+ H('Varredura Ampla','ativa','','Ao Investigar um ponto de interesse, escolha duas perícias e receba as informações das duas.','Três perícias.')]}};
+
+const VOC=[
+['Adestrador',H('Parceiro Animal','passiva','','Um animal seu dá +d6 nos testes de uma perícia que você escolher. Se o dado dele der 1, ele se machuca e sai até o fim da cena.','O dado vira d10.')],
+['Artista',H('Foco Emocional','ativa','2 PD','Num teste de Emoção, gaste 2 PD pra somar +d4.','Ou 4 PD pra somar +d8.')],
+['Atleta',H('Foco Físico','ativa','2 PD','Num teste de Físico, gaste 2 PD pra somar +d4.','Ou 4 PD pra somar +d8.')],
+['Cientista',H('Foco Mental','ativa','2 PD','Num teste de Mente, gaste 2 PD pra somar +d4.','Ou 4 PD pra somar +d8.')],
+['Criminoso',H('Mestre em Invasões','passiva','','Ao destrancar uma tranca, você já sabe o valor de um dos dados.','Sabe dois.')],
+['Dedicado',H('Dedicação','passiva','','Uma perícia à sua escolha começa em d10.','Ela vira d12.')],
+['Desgarrado',H('Calejado','passiva','','+6 PV máximos.','+12.')],
+['Engenheiro',H('Obra-Prima','passiva','','Ganha um item especial de custo até 3 sem gastar espaços de compra.','Sem limite de custo.')],
+['Estrategista',H('Plano Estratégico','ativa','3 PD','Ação e 3 PD: teste de Aptidão (Tática) DT 7. Passando, você e os aliados ganham um d6, mais um d6 a cada 3 pontos acima da DT, pra gastar em testes até o fim da cena.','Os dados viram d8.')],
+['Estudante',H('Empenho','ativa','1 PD','Gaste 1 PD pra subir um atributo 1 passo num único teste.','Ou 3 PD pra subir atributo e perícia 1 passo cada.')],
+['Explorador',H('Instinto de Sobrevivência','passiva','','Com menos da metade da vida, +1 passo em todos os testes.','+2 passos.')],
+['Ferreiro',H('Segredo do Aço','passiva','','Sabe usar equipamento marcial. Item que já dá armadura dá +1 ponto.','+2 pontos.')],
+['Guerreiro',H('Golpe Pesado','passiva','','Proficiência e +2 de dano com armas corpo a corpo marciais.','O bônus de dano vira +4.')],
+['Hacker',H('Quebrar Códigos','ativa','3 PD','Gaste 3 PD pra somar +d8 num teste de tecnologia ou sistemas. Hacks técnicos contam como uma dificuldade abaixo.','O bônus vira d12.')],
+['Herborista',H('Arsenal de Herborista','ativa','','Bolsa de preparos de uso único, uma ação cada: tônico (+1 passo em Físico por uma cena), bálsamo (cura 2d4 PV) e pote de vespas (ataque com Sobrevivência, dano RA+1; se o alvo sobreviver, perde a próxima ação).','Tônico e bálsamo sobem 1 passo; vespas causam RA+3.')],
+['Infiltrador',H('Sorrateiro','ativa','3 PD','Num teste de Crime ou Furtividade, gaste 3 PD pra somar +d8.','O bônus vira d12.')],
+['Inquebrável',H('Eu Sempre Volto','passiva','','+d8 em testes de lesão e de trauma.','+d12.')],
+['Lutador',H('Mão Pesada','passiva','','Seus ataques desarmados causam RA+1.','RA+3.')],
+['Magnata',H('Herança','passiva','','Sua riqueza sobe 1.','Sobe 2.')],
+['Médico',H('Técnica Medicinal','passiva','','Toda cura que você aplica recupera +3 PV.','Também ganha: ação e 2 PD, Medicina DT 7, o aliado recupera PV igual à RA (uma vez por alvo em cada cena).')],
+['Operário',H('Ferramentas do Trabalho','ativa','2 PD','Proficiência com armas corpo a corpo marciais. Ao atacar com uma, gaste 2 PD pra somar +d6.','Ou 4 PD pra somar +d10.')],
+['Professor',H('Mentoria','ativa','','Ao ajudar alguém, teste a mesma perícia contra DT 7. Passando, a pessoa troca um dos dados dela pela sua RA.','Não precisa passar no teste.')],
+['Religioso',H('Palavras de Fé','ativa','3 PD','Ação e 3 PD: teste de Aptidão (Religião) DT 7. Passando, os aliados que te ouvem em alcance curto ganham PD temporários iguais à RA até o fim da cena.','Toda cura de PD ou PD temporário seu ganha +3.')],
+['Resoluto',H('Resolução Implacável','passiva','','+6 PD máximos.','+12.')],
+['Talentoso',H('Talento','passiva','','Em vez de uma habilidade de vocação, comece com uma habilidade do seu perfil.','Ganha uma habilidade de outro perfil.')],
+['Teórico da conspiração',H('Eu Já Sabia!','passiva','','Dano emocional de efeito paranormal desce 1 passo de dado pra você.','Seu NEX conta 20% a mais pra resistir à presença perturbadora.')],
+['Trambiqueiro',H('Impostor','ativa','2 PD','Gaste 2 PD pra trocar a perícia de um teste por Enganação, mantendo o atributo.','Também pode trocar o atributo por Emoção.')]];
+
+const ITEMS=[
+['Faca',0,'arma','+0','Discreta (+1 passo pra esconder e atacar furtivo)'],
+['Porrete ou taco',1,'arma','+1',''],
+['Machadinha',1,'arma','+1','Arremessável em alcance curto'],
+['Pé de cabra',1,'arma','+1','Arrombador (+2 passos pra arrombar)'],
+['Marreta',2,'arma','+3','Grande (duas mãos, pesa 2), marcial'],
+['Pistola',1,'arma','+2','Alcance curto, requer munição. Arma de fogo: combine com o mestre'],
+['Rifle de caça',2,'arma','+3','Alcance médio, grande, requer munição. Arma de fogo'],
+['Espingarda',2,'arma','+2','Alcance curto, explosiva, requer munição, marcial. Arma de fogo'],
+['Pacote de munição',1,'','','Dado de munição d8; no fim da cena em que atirou, rola: deu 1, desce um passo'],
+['Kit médico',1,'','','Ação: cura 2d4 PV. Usos: 1 por passo de Medicina (d4=1, d6=2, d8=3)'],
+['Utensílio',1,'','','+1 passo numa perícia enquanto empunha (anote qual)'],
+['Vestimenta',1,'','','+1 passo numa perícia enquanto veste (anote qual)'],
+['Jaqueta de couro grosso',1,'','','1 ponto de armadura'],
+['Capacete',1,'','','+1 ponto de armadura; −1 passo em Percepção']];
+const itemOf=e=>e.custom?[e.n,+e.custom.c||0,'',e.custom.d||'',e.custom.t||'']:(ITEMS.find(i=>i[0]===e.n)||[e.n,0,'','','']);
+const isBig=e=>/Grande|grande/.test(itemOf(e)[4]||'');
+
+/* ---------- estado ---------- */
+const KEY='ficha-antonina-v2';
+const uid=()=>Math.random().toString(36).slice(2,9);
+function blank(){const per={};allSkillKeys().forEach(k=>per[k]='d4');
+return{id:uid(),nome:'',jogador:'',perfil:'',vocacao:'',voc:-1,vocCustom:{nome:'',tipo:'ativa',custo:'',texto:''},talento:-1,dedic:'',nivel:1,dist:'',attrs:{F:'d6',M:'d6',E:'d6'},per,pv:{v:0,m:0},pd:{v:0,m:0},impeto:0,analise:0,pavor:'',espiral:0,pnv:0,habs:[],equip:[],rel:[],quem:'',porque:'',itens:'',notas:'',medo:'',ama:'',segredo:'',foto:''}}
+let DB;
+try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}
+if(window.claude?.hot?.data?.chars)DB=window.claude.hot.data;
+if(!DB||!DB.chars)DB={cur:'',chars:{},draft:null};
+window.claude?.hot?.snapshot?.(()=>DB);
+let C=DB.chars[DB.cur]||Object.values(DB.chars)[0]||null;if(C)DB.cur=C.id;
+let EDIT=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Não deu pra salvar neste navegador (memória cheia?)')};window.UZ_onSave&&window.UZ_onSave()}
+function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2400)}
+
+/* ---------- cálculos ---------- */
+const hasHab=(c,n)=>c.habs.find(h=>h.nome===n);
+const hnv=(c,n)=>{const h=hasHab(c,n);return h?1+(h.nv||0):0};
+const skillDie=(c,k)=>c.dedic===k?(hnv(c,'Dedicação')>=2?'d12':'d10'):c.per[k];
+function calcPV(c){const d=DIST[c.dist]||DIST.equilibrado;const p=patIx(c.nivel)+1;const g=hnv(c,'Guardião');return faces(c.attrs.F)+d.pv*c.nivel+[0,6,12][hnv(c,'Calejado')]+(g?p*(g>=2?3:1):0)}
+function calcPD(c){const d=DIST[c.dist]||DIST.equilibrado;const base=hasHab(c,'Racionalidade Inflexível')?c.attrs.M:c.attrs.E;return faces(base)+d.pd*c.nivel+[0,6,12][hnv(c,'Resolução Implacável')]}
+function riqueza(c){return 1+patIx(c.nivel)+[0,1,2][hnv(c,'Herança')]}
+function eqCost(c){return c.equip.reduce((s,e)=>s+(e.free?0:itemOf(e)[1]),0)}
+function eqWeight(c){return c.equip.reduce((s,e)=>s+(isBig(e)?2:1),0)}
+function skillCheck(c){const N=faces(c.attrs.M),P=2*c.nivel,maxD=PAT[patIx(c.nivel)].max;let tot=0,over=0,bad=false;
+for(const k of allSkillKeys()){if(k===c.dedic)continue;const i=ix(c.per[k]);tot+=i;over+=Math.max(0,i-1);if(i>ix(maxD))bad=true}
+return{N,P,maxD,tot,over,bad,ok:tot===N+P&&over<=P&&!bad}}
+const impMax=c=>[3,5,7][c.pnv||0],anaMax=c=>[4,6,8][c.pnv||0],anaGain=c=>[2,3,4][c.pnv||0];
+
+/* ---------- desenho ---------- */
+function dieSvg(d){const f=faces(d);let sh;
+if(f===4)sh='<polygon points="16,3 30,28 2,28"/>';else if(f===6)sh='<rect x="4" y="4" width="24" height="24" rx="2"/>';else if(f===8)sh='<polygon points="16,1 31,16 16,31 1,16"/>';else if(f===10)sh='<polygon points="16,1 31,12 16,31 1,12"/>';else if(f===12)sh='<polygon points="16,1 31,12 25,30 7,30 1,12"/>';else sh='<polygon points="16,1 30,9 30,23 16,31 2,23 2,9"/>';
+return `<svg viewBox="0 0 32 32" class="${d}">${sh}<text x="16" y="${f===4?24:20.5}" text-anchor="middle">${f}</text></svg>`}
+const dieBtn=(d,data,label,big)=>`<button class="die ${big?'big ':''}${d}" ${data} aria-label="${esc(label)}: ${d}">${dieSvg(d)}</button>`;
+const dieIcon=d=>`<span class="die ${d}" style="cursor:default" aria-hidden="true">${dieSvg(d)}</span>`;
+function spiralPath(turns,r,ph){let s='';const N=turns*60;for(let i=0;i<=N;i++){const t=i/60*2*Math.PI;const rr=r*i/N;s+=(i?'L':'M')+(rr*Math.cos(t+ph)).toFixed(1)+' '+(rr*Math.sin(t+ph)).toFixed(1)}return s}
+function spiralArt(){let g='';for(let k=0;k<5;k++)g+=`<path d="${spiralPath(7,95-k*2.2,k*.11)}" fill="none" stroke="#ece5d6" stroke-width="${k?0.5:1.6}" opacity="${k?0.55:1}"/>`;return g}
+$('bgspiral').innerHTML=spiralArt();$('emptyspiral').innerHTML=spiralArt();
+function portrait(){const p=$('portrait');
+if(C.foto)p.innerHTML=`<img alt="Retrato de ${esc(C.nome)}" src="${C.foto}"><div class="hint">toque para trocar</div>`;
+else p.innerHTML=`<svg viewBox="-100 -130 200 260" preserveAspectRatio="xMidYMid slice"><rect x="-100" y="-130" width="200" height="260" fill="#0e0d0b"/><g class="spin" id="pspin">${spiralArt()}</g></svg><div class="hint">toque para pôr um retrato</div>`}
+
+/* ---------- ficha ---------- */
+const TXT={'f-nome':'nome','f-vocacao':'vocacao','f-jogador':'jogador','f-quem':'quem','f-porque':'porque','f-itens':'itens','f-notas':'notas','f-medo':'medo','f-ama':'ama','f-segredo':'segredo'};
+function bindText(){for(const[id,k]of Object.entries(TXT))$(id).value=C[k]||'';$('f-nivel').value=C.nivel;$('f-perfil').value=C.perfil;$('f-perfil').className='prof '+C.perfil;$('f-pavor').value=C.pavor||'';$('f-dist').value=C.dist||'equilibrado';
+$('patline').textContent=`Patamar ${PAT[patIx(C.nivel)].n} · perícias até ${PAT[patIx(C.nivel)].max} · riqueza ${riqueza(C)} · ${(DIST[C.dist]||DIST.equilibrado).n}`}
+function renderAttrs(){$('attrs').innerHTML=Object.keys(ATTR).map(k=>`<div class="attr"><span>${ATTR[k]}</span>${dieBtn(C.attrs[k],`data-attr="${k}"`,ATTR[k],1)}</div>`).join('')}
+function renderRes(){for(const r of['pv','pd']){const o=C[r];$(r+'fill').style.width=Math.max(0,Math.min(100,o.m?o.v/o.m*100:0))+'%';$(r+'txt').textContent=o.v+' / '+o.m}
+$('maxedit').hidden=!EDIT;$('f-pvmax').value=C.pv.m;$('f-pdmax').value=C.pd.m;
+const p=C.perfil;let h='';
+if(p==='executor'){C.impeto=Math.min(C.impeto,impMax(C));h=`<div class="row" style="justify-content:space-between"><span class="fell" style="font-size:20px">Ímpeto</span><div class="pips">${Array.from({length:impMax(C)},(_,i)=>`<button class="pip ${i<C.impeto?'f':''}" data-imp="${i+1}" aria-label="Ímpeto ${i+1}"></button>`).join('')}</div></div><div class="row small" style="margin-top:8px"><button class="mini" data-spend="1">Apagar 1 (+d4)</button>${C.pnv?'<button class="mini" data-spend="2">Apagar 2 (+d8)</button>':''}<button class="mini" data-spend="3">Apagar 3</button></div><p class="small dim" style="margin:6px 0 0">Enche sozinho quando você falha um teste rolado aqui.</p>`}
+if(p==='analista')h=`<div class="row" style="justify-content:space-between"><span class="fell" style="font-size:20px">Análise</span><div class="pips">${Array.from({length:anaMax(C)},(_,i)=>`<button class="pip ${i<C.analise?'f':''}" data-ana="${i+1}" aria-label="Marcador ${i+1}"></button>`).join('')}</div></div><div class="row small" style="margin-top:8px"><button class="mini" data-anadd="${anaGain(C)}">Analisar (+${anaGain(C)})</button><button class="mini" data-anadd="-1">Gastar 1</button></div>`;
+if(p==='vigilante')h=`<div class="row" style="justify-content:space-between"><span class="fell" style="font-size:20px">Prontidão</span><button class="mini" id="pront">Usar (−2 PD)</button></div><p class="small dim" style="margin:6px 0 0">1× por rodada: rola de novo um dado ${C.pnv>=2?'(até os que deram 1)':'que não deu 1'}, seu ou de alguém perto.</p>`;
+$('profres').innerHTML=h;
+$('espiral').innerHTML=[0,1,2,3,4,5].map(i=>`<button class="pip sp ${i<C.espiral?'f':''}" data-esp="${i+1}" aria-label="Marca ${i+1}"></button>`).join('')}
+function skRow(key,name,attr,d,sub){return `<div class="sk ${sub?'sub':''}"><button class="nm" data-roll="${key}" title="${esc(sub||'')}">${esc(name)}${C.dedic===key?' <span class="chip">dedicação</span>':''}</button>${dieBtn(d,`data-per="${key}"`,name)}<span class="at">+ ${ATTR[attr]}</span></div>`}
+function renderSkills(){const rows=[];PER.forEach(([k,n,a])=>{if(k==='aptidao'){rows.push(`<div class="sk"><span class="nm" style="cursor:default">Aptidão</span><span></span><span class="at">+ Mente</span></div>`);APT.forEach(([ak,an,ad])=>rows.push(skRow('apt:'+ak,an,'M',skillDie(C,'apt:'+ak),ad)))}else rows.push(skRow(k,n,a,skillDie(C,k)))});
+const half=Math.ceil(rows.length/2);$('skills').innerHTML=`<div>${rows.slice(0,half).join('')}</div><div>${rows.slice(half).join('')}</div>`;
+$('legend').innerHTML=Object.entries(SKSCALE).map(([d,t])=>`<span>${dieIcon(d)}${t}</span>`).join('')}
+function card(h,i,rm){const nv=h.nv||0;const lv=['','Aprimorado','Máximo'][nv];
+return `<div class="card ${h.tipo==='passiva'?'pas':''}"><h3>${esc(h.nome)}</h3><span class="src">${esc(h.fonte||'')}${lv?' · '+lv:''}</span>${rm?`<button class="x" data-delhab="${i}" aria-label="Remover ${esc(h.nome)}">×</button>`:''}${h.custo?`<div class="cost">Custo: ${esc(h.custo)}</div>`:''}<p>${esc(h.texto)}</p>${h.aprim?`<p class="apr ${nv>=1?'on':''}"><b>Aprimorado:</b> ${esc(h.aprim)}</p>`:''}${h.max?`<p class="apr ${nv>=2?'on':''}"><b>Máximo:</b> ${esc(h.max)}</p>`:''}${EDIT&&h.aprim?`<button class="mini act" data-up="${i}">${nv<(h.max?2:1)?'Aprimorar':'Voltar ao básico'}</button>`:''}</div>`}
+function renderHabs(){const P=PERFIL[C.perfil];const base={...P.hab,fonte:'Perfil '+P.nome,nv:C.pnv};const all=[{h:base,i:-1},...C.habs.map((h,i)=>({h,i}))];
+const act=all.filter(o=>o.h.tipo!=='passiva'),pas=all.filter(o=>o.h.tipo==='passiva');const mk=o=>card(o.h,o.i,o.i>=0&&EDIT);
+$('cact').innerHTML=act.map(mk).join('')||'<p class="dim small">Nenhuma.</p>';$('cpas').innerHTML=pas.map(mk).join('')||'<p class="dim small">Nenhuma.</p>';$('nact').textContent=act.length;$('npas').textContent=pas.length}
+const ciForm=p=>`<details style="margin-top:12px"><summary>Criar um item</summary><p class="small dim" style="margin:8px 0">Algo que não está na lista. O mestre confere o custo.</p><div class="two"><label><span class="lab">Nome</span><input id="${p}ci-n" style="width:100%"></label><label><span class="lab">Custo em espaços</span><select id="${p}ci-c" style="width:100%"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label></div><div class="two" style="margin-top:10px"><label><span class="lab">Dano, se for arma (ex.: +1)</span><input id="${p}ci-d" style="width:100%"></label><label><span class="lab">O que faz</span><input id="${p}ci-t" style="width:100%"></label></div><button id="${p}ci-add" style="margin-top:10px">Adicionar item</button></details>`;
+const ciRead=p=>{const n=$(p+'ci-n').value.trim();if(!n){toast('Dê um nome ao item');return null}let d=$(p+'ci-d').value.trim();if(d&&!/^[+-]/.test(d))d='+'+d;return{n,custom:{c:+$(p+'ci-c').value,d,t:$(p+'ci-t').value.trim()}}};
+function eqRow(e,i,rm){const it=itemOf(e);return `<div class="eq"><div><span class="en">${esc(e.n)}</span>${it[3]?`<span class="chip">dano RA${it[3]}</span>`:''}${e.free?'<span class="chip">obra-prima</span>':`<span class="chip">custo ${it[1]}</span>`}${e.custom?'<span class="chip">próprio</span>':''}<div class="et">${esc(it[4])}${e.nota?' · '+esc(e.nota):''}</div></div>${rm?`<button class="mini ghost" data-deleq="${i}" aria-label="Remover ${esc(e.n)}">×</button>`:''}</div>`}
+function renderEquip(){$('eqlist').innerHTML=C.equip.map((e,i)=>eqRow(e,i,EDIT)).join('')||'<p class="dim small">Nada comprado.</p>';
+$('eqinfo').textContent=`espaços ${eqCost(C)}/${2*riqueza(C)} · carga ${eqWeight(C)}/${faces(C.attrs.F)}`;$('eqadd').hidden=!EDIT;$('eqcustom').hidden=!EDIT;
+$('eqsel').innerHTML=ITEMS.map(i=>`<option>${esc(i[0])}</option>`).join('')}
+function relRows(list,pre){return list.map((r,i)=>`<div class="rel"><input data-${pre}rel="${i}" data-k="nome" value="${esc(r.nome)}" placeholder="Pessoa" aria-label="Pessoa"><input data-${pre}rel="${i}" data-k="rotulo" value="${esc(r.rotulo)}" placeholder="Sentimento (amizade, dívida…)" aria-label="Sentimento"><div class="circ">${[1,2,3].map(g=>`<button class="${g<=r.grau?'f':''}" data-${pre}rg="${i}:${g}" aria-label="Grau ${g}"></button>`).join('')}</div>${pre?'':`<label class="row small"><input type="checkbox" data-rel="${i}" data-k="usada" ${r.usada?'checked':''} style="min-height:0;width:20px;height:20px"> usada</label>`}<button class="mini ghost" data-${pre}delrel="${i}" aria-label="Remover relação">×</button></div>`).join('')||'<p class="dim small">Nenhuma relação ainda.</p>'}
+function budget(){if(!EDIT){$('budgetbox').innerHTML='';return}
+const a=Object.values(C.attrs).reduce((s,d)=>s+ix(d)-1,0);const aTot=2+(C.nivel>=4?1:0)+(C.nivel>=8?1:0);const sc=skillCheck(C);
+const box=(t,ok,line,st)=>`<div class="bud ${ok?'ok':'bad'}"><span class="st">${st}</span>${t}<br><b>${line}</b></div>`;
+$('budgetbox').innerHTML=`<div class="budget">${box('Aumentos de atributo',a===aTot,a+' / '+aTot,a===aTot?'certo':a>aTot?'passou':'faltam '+(aTot-a))}${box('Perícias ('+sc.N+' treinadas + '+sc.P+' pontos)',sc.ok,sc.tot+' / '+(sc.N+sc.P)+' passos',sc.bad?'acima de '+sc.maxD:sc.ok?'certo':sc.tot>sc.N+sc.P?'passou':sc.over>sc.P?'treino grátis só vai até d6':'faltam '+(sc.N+sc.P-sc.tot))}${box('PV e PD pela regra',C.pv.m===calcPV(C)&&C.pd.m===calcPD(C),calcPV(C)+' PV · '+calcPD(C)+' PD','')}</div>`}
+function renderAll(){const has=!!C;$('emptystate').hidden=has;$('sheet').hidden=!has;if(!has)return;
+bindText();renderAttrs();renderRes();renderSkills();renderHabs();renderEquip();$('rels').innerHTML=relRows(C.rel,'');budget();portrait();
+$('charsel').innerHTML=Object.values(DB.chars).map(c=>`<option value="${c.id}" ${c.id===C.id?'selected':''}>${esc(c.nome||'Sem nome')}</option>`).join('');
+$('editbtn').setAttribute('aria-pressed',EDIT);$('editbtn').textContent=EDIT?'Terminar edição':'Editar ficha';$('editbtn').className=EDIT?'prim':''}
+
+const v=$('v-ficha');
+v.addEventListener('input',e=>{const t=e.target;if(!C)return;
+if(TXT[t.id]){C[TXT[t.id]]=t.value;if(t.id==='f-nome')$('charsel').selectedOptions[0].textContent=t.value||'Sem nome';save();return}
+if(t.id==='f-nivel'){C.nivel=Math.max(1,Math.min(10,+t.value||1));bindText();budget();save()}
+if(t.id==='f-pvmax'||t.id==='f-pdmax'){const r=t.id.slice(2,4);C[r].m=Math.max(1,+t.value||1);C[r].v=Math.min(C[r].v,C[r].m);renderRes();budget();save()}
+if(t.dataset.rel!==undefined){const r=C.rel[+t.dataset.rel];r[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;save()}});
+v.addEventListener('change',e=>{const t=e.target;if(!C)return;if(t.id==='f-perfil'){C.perfil=t.value;C.pnv=0;t.className='prof '+t.value;renderRes();renderHabs();save()}if(t.id==='f-pavor'){C.pavor=t.value;save()}if(t.id==='f-dist'){C.dist=t.value;bindText();budget();save()}});
+v.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!C)return;const d=b.dataset;
+if(d.attr){if(EDIT){C.attrs[d.attr]=LAD[(ix(C.attrs[d.attr])+1)%LAD.length];renderAttrs();budget();save();pop(`[data-attr="${d.attr}"]`)}return}
+if(d.per){if(EDIT&&d.per!==C.dedic){C.per[d.per]=LAD[(ix(C.per[d.per])+1)%LAD.length];renderSkills();budget();save();pop(`[data-per="${d.per}"]`)}else if(!EDIT)openRoll(d.per);return}
+if(d.roll){openRoll(d.roll);return}
+if(d.res){const o=C[d.res];o.v=Math.max(0,Math.min(o.m,o.v+(+d.d)));renderRes();save();return}
+if(d.imp){C.impeto=C.impeto===+d.imp?+d.imp-1:+d.imp;renderRes();save();return}
+if(d.spend){if(C.impeto<+d.spend){toast('Ímpeto insuficiente');return}C.impeto-=+d.spend;renderRes();save();return}
+if(d.ana){C.analise=C.analise===+d.ana?+d.ana-1:+d.ana;renderRes();save();return}
+if(d.anadd){C.analise=Math.max(0,Math.min(anaMax(C),C.analise+(+d.anadd)));renderRes();save();return}
+if(b.id==='pront'){if(C.pd.v<2){toast('PD insuficiente');return}C.pd.v-=2;renderRes();save();toast('Prontidão: role o dado de novo');return}
+if(d.esp){C.espiral=C.espiral===+d.esp?+d.esp-1:+d.esp;renderRes();save();return}
+if(d.delhab){const h=C.habs.splice(+d.delhab,1)[0];if(h&&h.nome==='Dedicação'){C.dedic=''}renderHabs();renderSkills();save();return}
+if(d.up){const i=+d.up;if(i<0){C.pnv=((C.pnv||0)+1)%3}else{const h=C.habs[i];h.nv=h.nv?0:1}renderHabs();renderRes();renderSkills();budget();save();return}
+if(d.rg){const[i,g]=d.rg.split(':').map(Number);C.rel[i].grau=C.rel[i].grau===g?g-1:g;$('rels').innerHTML=relRows(C.rel,'');save();return}
+if(d.delrel){C.rel.splice(+d.delrel,1);$('rels').innerHTML=relRows(C.rel,'');save();return}
+if(d.deleq){C.equip.splice(+d.deleq,1);renderEquip();save();return}});
+$('editbtn').onclick=()=>{EDIT=!EDIT;renderAll()};
+$('calcmax').onclick=()=>{C.dist=$('f-dist').value;C.pv.m=calcPV(C);C.pd.m=calcPD(C);C.pv.v=C.pv.m;C.pd.v=C.pd.m;renderRes();bindText();budget();save()};
+$('endscene').onclick=()=>{C.impeto=hasHab(C,'Ímpeto Fervilhante')?Math.min(impMax(C),hnv(C,'Ímpeto Fervilhante')):0;C.analise=hasHab(C,'Análise Instintiva')?2:0;renderRes();save();toast('Cena nova: Ímpeto e Análise reiniciados')};
+$('nh-add').onclick=()=>{const n=$('nh-nome').value.trim();if(!n){toast('Dê um nome à habilidade');return}C.habs.push({nome:n,tipo:$('nh-tipo').value,custo:$('nh-custo').value.trim(),texto:$('nh-txt').value.trim(),fonte:'Própria'});['nh-nome','nh-custo','nh-txt'].forEach(i=>$(i).value='');renderHabs();save();toast('Habilidade adicionada')};
+$('addrel').onclick=()=>{C.rel.push({nome:'',rotulo:'',grau:1,usada:false});$('rels').innerHTML=relRows(C.rel,'');save()};
+$('sci-add').onclick=()=>{const it=ciRead('s');if(it){C.equip.push(it);renderEquip();save();['n','d','t'].forEach(k=>$('sci-'+k).value='')}};
+$('eqbtn').onclick=()=>{C.equip.push({n:$('eqsel').value});renderEquip();save()};
+$('charsel').onchange=e=>{C=DB.chars[e.target.value];DB.cur=C.id;save();renderAll()};
+let delArm=false;$('delchar').onclick=()=>{if(!delArm){delArm=true;$('delchar').textContent='Toque de novo pra apagar de vez';setTimeout(()=>{delArm=false;$('delchar').textContent='Apagar esta ficha'},4000);return}
+delete DB.chars[C.id];C=Object.values(DB.chars)[0]||null;DB.cur=C?C.id:'';delArm=false;$('delchar').textContent='Apagar esta ficha';EDIT=false;save();renderAll();toast('Ficha apagada')};
+$('portrait').onclick=()=>$('photoin').click();$('portrait').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('photoin').click()}};
+$('photoin').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,480/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);C.foto=cv.toDataURL('image/jpeg',.8);portrait();save()};im.src=r.result};r.readAsDataURL(f)};
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg);$('exportbox').hidden=true}catch(e){$('exportbox').hidden=false;$('exporttxt').value=txt;$('exporttxt').select();$('exportbox').scrollIntoView({block:'center'})}}
+function toMd(c){const l=s=>String(s||'').replace(/\n+/g,' ');const P=PERFIL[c.perfil]||{nome:'',hab:{}};
+const sk=allSkillKeys().filter(k=>skillDie(c,k)!=='d4').map(k=>`${skName(k)} ${skillDie(c,k)}`);
+const habs=[{...P.hab,nv:c.pnv,fonte:'Perfil'},...c.habs];const lv=h=>h.nv?(h.nv>=2?' — máximo':' — aprimorado'):'';
+return `---\ntags: [pj]\njogador: ${l(c.jogador)}\npapel: ${l(c.vocacao)}\nperfil: ${P.nome}\nnivel: ${c.nivel}\npv: ${c.pv.v}\npv_max: ${c.pv.m}\npd: ${c.pd.v}\npd_max: ${c.pd.m}\ncorrupção: ${c.espiral}\nstatus: vivo\nsistema: Ordem 2\n---\n# ${l(c.nome)||'Sem nome'}\n\n- **Jogador:** ${l(c.jogador)}\n- **Quem é na cidade:** ${l(c.quem)}\n- **Por que não vai embora:** ${l(c.porque)}\n- **Perfil:** ${P.nome} · **Vocação:** ${l(c.vocacao)} · **Nível:** ${c.nivel} (${PAT[patIx(c.nivel)].n}) · **PV/PD:** ${(DIST[c.dist]||DIST.equilibrado).n}\n\n| Físico | Mente | Emoção |\n|---|---|---|\n| ${c.attrs.F} | ${c.attrs.M} | ${c.attrs.E} |\n\n- **Perícias:** ${sk.join(', ')||'todas d4'}\n${c.pavor?`- **Dado de pavor:** ${c.pavor}\n`:''}\n## Habilidades\n${habs.map(h=>`- **${h.nome}**${lv(h)} (${h.tipo}${h.custo?', '+h.custo:''}): ${l(h.texto)}${h.nv&&h.aprim?' Aprimorado: '+l(h.aprim):''}`).join('\n')}\n\n## Itens\n${c.equip.map(e=>{const it=itemOf(e);return `- ${e.n}${it[3]?' (dano RA'+it[3]+')':''}${e.custom?' [item próprio, custo '+it[1]+': '+l(it[4])+']':''}${e.nota?' — '+l(e.nota):''}`}).join('\n')}${c.itens?'\n- '+l(c.itens):''}\n\n## Relações\n${c.rel.map(r=>`- **${l(r.nome)}**: ${l(r.rotulo)} (grau ${r.grau})`).join('\n')||'- '}\n\n## Corrupção e marcas\n- ${c.espiral} marca(s)\n\n## Anotações\n- ${l(c.notas)}\n\n## Ganchos (pro mestre)\n- **Medo:** ${l(c.medo)}\n- **Quem ele ama na cidade:** ${l(c.ama)}\n- **Segredo:** ${l(c.segredo)}\n`}
+$('exportbtn').onclick=()=>copy(toMd(C),'Ficha copiada. Cole no chat pro mestre.');
+$('copyjson').onclick=()=>copy(JSON.stringify(C),'Backup copiado');
+$('importbtn').onclick=()=>{try{const c=Object.assign(blank(),JSON.parse($('importtxt').value));c.id=uid();DB.chars[c.id]=c;DB.cur=c.id;C=c;save();$('importtxt').value='';renderAll();toast('Ficha importada')}catch(e){toast('Esse texto não é um backup válido')}};
+
+/* ---------- rolagem ---------- */
+let RK=null;
+function openRoll(key){RK=key;const attr=key.startsWith('apt:')?'M':PER.find(p=>p[0]===key)[2];
+$('r-title').textContent=skName(key);$('r-attr').value=attr;$('r-steps').value='0';$('r-bonus').value='';$('r-out').innerHTML='';$('roll').classList.add('on');$('r-go').focus()}
+$('r-close').onclick=()=>$('roll').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('roll').classList.remove('on')});
+const rnd=n=>1+Math.floor(Math.random()*n);
+function resolve(dice,fear,dt){for(const d of dice)d.nul=!!fear&&d.v<fear.v;
+const kept=dice.filter(d=>!d.nul);const allNull=dice.length>0&&!kept.length;
+const sum=kept.map(d=>d.v).sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0);
+const vals=dice.map(d=>d.v);const kv=allNull?vals:kept.map(d=>d.v);const pool=kv.length>3?[...kv].sort((a,b)=>a-b).slice(1):kv;
+const crit=pool.some((x,i)=>x>=6&&pool.indexOf(x)!==i);const fumble=allNull||vals.every(x=>x===1);
+return{sum,ra:Math.max(...kv),rb:Math.min(...kv),crit:crit&&!fumble,fumble,ok:!fumble&&(crit||sum>=dt)}}
+$('r-go').onclick=()=>{const attr=$('r-attr').value;const per=step(skillDie(C,RK),+$('r-steps').value);
+const dice=[{die:C.attrs[attr],src:ATTR[attr]},{die:per,src:'perícia'}];if($('r-bonus').value)dice.push({die:$('r-bonus').value,src:'bônus'});
+dice.forEach(d=>d.v=rnd(faces(d.die)));const fear=C.pavor?{die:C.pavor,v:rnd(faces(C.pavor))}:null;const dt=+$('r-dt').value||0;const r=resolve(dice,fear,dt);
+const verdict=r.fumble?['Falha crítica','ff']:r.crit?['Crítico','c']:r.ok?['Sucesso','s']:['Falha','f'];
+let extra='';if(r.fumble)extra=fear&&dice.every(d=>d.nul)?'O pavor anulou todos os dados. Role 1d8 na tabela de falha crítica.':'Role 1d8 na tabela de falha crítica.';
+if(r.crit)extra='Passa direto. Em ataque ou teste estendido, some também a segunda maior rolagem.';
+if(!r.ok&&C.perfil==='executor'&&C.impeto<impMax(C)){C.impeto=Math.min(impMax(C),C.impeto+(C.pnv>=2?2:1));renderRes();save();extra+=(extra?' ':'')+'Ímpeto encheu.'}
+if(fear&&fear.v===1){extra+=(extra?' ':'')+'O dado de pavor deu 1: o medo passou.';C.pavor='';$('f-pavor').value='';save()}
+$('r-out').innerHTML=`<div class="res-dice">${dice.map(d=>`<div class="rd ${d.nul?'null':''}"><span class="v" data-f="${d.v}" data-n="${faces(d.die)}">${d.v}</span>${d.die} ${esc(d.src)}</div>`).join('')}${fear?`<div class="rd fear"><span class="v" data-f="${fear.v}" data-n="${faces(fear.die)}">${fear.v}</span>${fear.die} pavor</div>`:''}</div><div class="verdict ${verdict[1]}">${verdict[0]}</div><div class="tot">Total ${r.sum} contra DT ${dt} · RA ${r.ra} · RB ${r.rb}</div>${extra?`<p class="small" style="margin-top:6px">${extra}</p>`:''}`;
+if(!RM){const els=[...$('r-out').querySelectorAll('.rd .v')];let t=0;clearInterval(window.__tum);window.__tum=setInterval(()=>{els.forEach(e=>e.textContent=rnd(+e.dataset.n));if(++t>9){clearInterval(window.__tum);els.forEach(e=>{e.textContent=e.dataset.f;replay(e,'pop')})}},50)}
+const sp=$('pspin');if(sp){const n=(+(sp.dataset.r||0))+540;sp.style.transform=`rotate(${n}deg)`;sp.dataset.r=n}};
+
+/* ---------- assistente de criação ---------- */
+let D=null,WS=0;
+function startDraft(fresh){if(fresh||!DB.draft){DB.draft={c:blank(),s:0};save()}D=DB.draft.c;D.vocCustom=D.vocCustom||{nome:'',tipo:'ativa',custo:'',texto:''};WS=DB.draft.s||0}
+const vocHab=c=>c.voc===-2?{...(c.vocCustom||{}),aprim:''}:c.voc>=0?VOC[c.voc][1]:null;
+function finalHabs(c){const out=[];const vh=vocHab(c);if(vh){if(vh.nome==='Talento'){out.push({...vh,fonte:'Vocação'});if(c.talento>=0)out.push({...PERFIL[c.perfil].habs[c.talento],fonte:'Talento'})}else out.push({...vh,fonte:'Vocação'})}return out}
+function syncDraft(){D.habs=finalHabs(D);D.pv.m=D.pv.v=calcPV(D);D.pd.m=D.pd.v=calcPD(D)}
+const WSTEPS=[
+{t:'Quem é você',r:()=>`<h2>Quem é você</h2><p class="dim" style="max-width:64ch">Pense numa pessoa comum: o que faz da vida, como ela é, quem são as pessoas dela.</p>
+<div class="two"><label><span class="lab">Nome do personagem</span><input id="w-nome" value="${esc(D.nome)}" style="width:100%"></label><label><span class="lab">Seu nome (jogador)</span><input id="w-jogador" value="${esc(D.jogador)}" style="width:100%"></label></div>
+<div class="two" style="margin-top:14px"><label><span class="lab">Quem é você (trabalho, família, onde mora, jeito)</span><textarea id="w-quem">${esc(D.quem)}</textarea></label><label><span class="lab">Por que não vai embora</span><textarea id="w-porque">${esc(D.porque)}</textarea></label></div>`,
+ v:()=>D.nome.trim()?'':'Dê um nome ao personagem.'},
+{t:'Perfil',r:()=>`<h2>Perfil</h2><p class="dim" style="max-width:64ch">O jeito que o personagem resolve problemas: agindo, pensando ou se adaptando. Dá uma habilidade agora e decide quais você pode aprender depois.</p><div class="opts3">${Object.entries(PERFIL).map(([k,p])=>`<button class="opt ${D.perfil===k?'sel':''}" data-perf="${k}" style="border-left:4px solid ${p.cor}"><span class="ot">${p.nome}</span><span class="os">${p.lema}. ${p.desc}</span><span class="ap"><b>${p.hab.nome}${p.hab.custo?' ('+p.hab.custo+')':''}:</b> ${p.hab.texto}</span></button>`).join('')}</div>`,
+ v:()=>D.perfil?'':'Escolha um perfil.'},
+{t:'Vocação',r:()=>{const vh=vocHab(D);return `<h2>Vocação</h2><p class="dim" style="max-width:64ch">Aquilo que o personagem tem tendência a fazer bem. Escolha a que mais combina e escreva com suas palavras o que ele faz em Antonina (a vocação Explorador pode ser um pescador, a Religiosa pode ser a beata da paróquia).</p>
+<label style="max-width:420px"><span class="lab">O que você faz da vida</span><input id="w-vocacao" value="${esc(D.vocacao)}" placeholder="pescador, estudante, dona da padaria…" style="width:100%"></label>
+<div class="row" style="margin:14px 0"><input id="w-vq" placeholder="Filtrar vocações" style="flex:1 1 220px" aria-label="Filtrar vocações"></div>
+<div class="opts3" id="w-vlist">${vocList('')}</div>
+${D.voc===-2?`<div class="house" style="margin-top:18px"><h3>Sua habilidade de vocação</h3><p class="small">Use as outras como régua: costuma ser +d4 ou +d6 num tipo de teste por 2 PD, ou um bônus pequeno e fixo que vale sempre.</p><div class="two"><label><span class="lab">Nome</span><input id="w-vc-nome" value="${esc(D.vocCustom.nome)}" style="width:100%"></label><label><span class="lab">Tipo</span><select id="w-vc-tipo" style="width:100%"><option value="ativa" ${D.vocCustom.tipo==='ativa'?'selected':''}>Ativa (você escolhe quando usar)</option><option value="passiva" ${D.vocCustom.tipo==='passiva'?'selected':''}>Passiva (vale sempre)</option></select></label></div><label style="margin-top:10px;max-width:260px"><span class="lab">Custo (ex.: 2 PD), se tiver</span><input id="w-vc-custo" value="${esc(D.vocCustom.custo)}" style="width:100%"></label><label style="margin-top:10px"><span class="lab">O que faz</span><textarea id="w-vc-txt">${esc(D.vocCustom.texto)}</textarea></label></div>`:''}
+${vh&&vh.nome==='Talento'?`<h3 style="margin-top:18px">Talento: escolha uma habilidade de ${PERFIL[D.perfil].nome}</h3><div class="opts3">${PERFIL[D.perfil].habs.map((h,i)=>`<button class="opt ${D.talento===i?'sel':''}" data-tal="${i}"><span class="ot">${h.nome}</span><span class="os">${h.tipo}${h.custo?' · '+h.custo:''}</span><span class="ap">${h.texto}</span></button>`).join('')}</div>`:''}
+${vh&&vh.nome==='Dedicação'?'<p class="house">Dedicação: você escolhe a perícia em d10 na etapa de perícias.</p>':''}`},
+ v:()=>D.voc===-1?'Escolha uma vocação.':D.voc===-2&&!(D.vocCustom.nome.trim()&&D.vocCustom.texto.trim())?'Dê nome e efeito à sua habilidade.':vocHab(D).nome==='Talento'&&D.talento<0?'Escolha a habilidade do Talento.':''},
+{t:'Atributos',r:()=>{const used=Object.values(D.attrs).reduce((s,d)=>s+ix(d)-1,0);return `<h2>Atributos</h2><p class="dim" style="max-width:64ch">Os três começam em d6, a média humana. Você tem <b>2 aumentos de passo</b>: dois atributos em d8, ou um em d10.</p>
+<span class="counter ${used===2?'ok':''}"><span class="big">${2-used}</span> aumentos sobrando</span>
+${Object.keys(ATTR).map(k=>`<div class="attrrow"><span class="an">${ATTR[k]}</span><button class="mini" data-wa="${k}:-1" aria-label="Diminuir ${ATTR[k]}" ${D.attrs[k]==='d6'?'disabled':''}>−</button>${dieIcon(D.attrs[k]).replace('class="die','class="die big')}<button class="mini" data-wa="${k}:1" aria-label="Aumentar ${ATTR[k]}" ${used>=2?'disabled':''}>+</button><span class="ad">${ATTRD[k]} ${D.attrs[k]}: ${SCALE[D.attrs[k]]}.</span></div>`).join('')}
+<p class="small dim" style="margin-top:12px">Mente decide quantas perícias você treina. Físico dá a vida base e quanto você carrega. Emoção dá a determinação base.</p>`},
+ v:()=>Object.values(D.attrs).reduce((s,d)=>s+ix(d)-1,0)===2?'':'Distribua os 2 aumentos.'},
+{t:'Perícias',r:()=>{const vh=vocHab(D);const ded=vh&&vh.nome==='Dedicação';const sc=skillCheck(D);const left=sc.N+sc.P-sc.tot;
+const row=(k,n,a,desc,sub)=>{const isD=D.dedic===k;const d=isD?'d10':D.per[k];return `<button class="pk ${sub?'sub':''}" data-wp="${k}" ${isD?'disabled':''} aria-pressed="${d!=='d4'}">${dieIcon(d)}<span><span class="pn">${n}${isD?' <span class="chip">dedicação</span>':''} <span class="small dim" style="font-family:Spectral">+ ${ATTR[a]}</span></span><span class="pd2">${desc}</span></span></button>`};
+const rows=[];PER.forEach(([k,n,a,desc])=>{if(k==='aptidao'){rows.push(`<p class="pn fell" style="margin:12px 0 0;font-size:19px">Aptidão <span class="small dim" style="font-family:Spectral">cada especialidade conta como uma perícia</span></p>`);APT.forEach(([ak,an,ad])=>rows.push(row('apt:'+ak,an,'M',ad,1)))}else rows.push(row(k,n,a,desc))});
+const half=Math.ceil(rows.length/2);
+return `<h2>Perícias</h2><p class="dim" style="max-width:66ch">Todas começam em d4. Sua Mente é ${D.attrs.M}, então você treina <b>${sc.N} perícias</b> (d4 → d6), e ainda tem <b>${sc.P} pontos</b> do nível 1. No patamar Iniciante nenhuma passa de d6, então na prática você marca <b>${sc.N+sc.P}</b>. Toque pra marcar ou desmarcar.</p>
+${ded?`<label style="max-width:420px;margin-bottom:12px"><span class="lab">Dedicação: qual perícia começa em d10?</span><select id="w-dedic" style="width:100%"><option value="">escolha…</option>${allSkillKeys().map(k=>`<option value="${k}" ${D.dedic===k?'selected':''}>${skName(k)}</option>`).join('')}</select></label>`:''}
+<span class="counter ${left===0?'ok':left<0?'bad':''}"><span class="big">${left}</span> ${left===1?'perícia sobrando':'perícias sobrando'}</span>
+<div class="skills"><div>${rows.slice(0,half).join('')}</div><div>${rows.slice(half).join('')}</div></div>`},
+ v:()=>{const vh=vocHab(D);if(vh&&vh.nome==='Dedicação'&&!D.dedic)return 'Escolha a perícia da Dedicação.';const sc=skillCheck(D);const l=sc.N+sc.P-sc.tot;return l>0?`Ainda ${l===1?'falta 1 perícia':'faltam '+l+' perícias'}.`:l<0?'Você marcou perícias demais.':''}},
+{t:'Vida',r:()=>`<h2>Vida e determinação</h2><p class="dim" style="max-width:64ch">PV é o corpo, PD é a cabeça: você gasta PD pra usar habilidades e o horror arranca PD de você. A base é o seu Físico (${D.attrs.F}) em PV e a sua ${hasHab({habs:finalHabs(D)},'Racionalidade Inflexível')?'Mente ('+D.attrs.M+')':'Emoção ('+D.attrs.E+')'} em PD. Escolha quanto você ganha a cada nível, contando o primeiro:</p>
+<div class="opts3">${Object.entries(DIST).map(([k,d])=>{const c={...D,dist:k,habs:finalHabs(D)};return `<button class="opt ${D.dist===k?'sel':''}" data-dist="${k}"><span class="ot">${d.n}</span><span class="os">+${d.pv} PV e +${d.pd} PD por nível</span><span class="big" style="display:block;margin-top:8px">${calcPV(c)} PV · ${calcPD(c)} PD</span></button>`}).join('')}</div>
+${vocHab(D)&&['Calejado','Resolução Implacável'].includes(vocHab(D).nome)?`<p class="small dim" style="margin-top:10px">Já inclui o bônus de ${vocHab(D).nome}.</p>`:''}`,
+ v:()=>D.dist?'':'Escolha uma distribuição.'},
+{t:'Equipamento',r:()=>{const c={...D,habs:finalHabs(D)};const tot=2*riqueza(c);const used=eqCost(D);const op=hasHab(c,'Obra-Prima');
+return `<h2>Equipamento</h2><p class="dim" style="max-width:66ch">Coisas do dia a dia (celular, mochila, lanterna) não custam nada. O resto sai dos seus <b>espaços de compra</b>: você tem riqueza ${riqueza(c)}, então <b>${tot} espaços</b>. Você carrega até ${faces(D.attrs.F)} itens (o valor do Físico); itens grandes contam 2.${op?' Obra-Prima: marque um item de custo até 3 como grátis.':''}</p>
+<span class="counter ${used<=tot?'ok':'bad'}"><span class="big">${tot-used}</span> espaços sobrando</span><span class="counter ${eqWeight(D)<=faces(D.attrs.F)?'':'bad'}"><span class="big">${eqWeight(D)}</span> / ${faces(D.attrs.F)} de carga</span>
+<div class="two" style="margin-top:8px"><div>${ITEMS.map((it,i)=>`<div class="eq"><div><span class="en">${it[0]}</span>${it[3]?`<span class="chip">dano RA${it[3]}</span>`:''}<span class="chip">custo ${it[1]}</span><div class="et">${it[4]}</div></div><button class="mini" data-wadd="${i}">Pegar</button></div>`).join('')}</div>
+<div><h3>Levando</h3>${D.equip.map((e,i)=>`<div class="eq"><div><span class="en">${esc(e.n)}</span>${e.free?'<span class="chip">obra-prima</span>':''}${/Utensílio|Vestimenta/.test(e.n)?`<input data-wnota="${i}" value="${esc(e.nota||'')}" placeholder="Pra qual perícia?" style="width:100%;margin-top:4px">`:''}</div><div class="row">${op&&!e.free&&itemOf(e)[1]<=3&&!D.equip.some(x=>x.free)?`<button class="mini" data-wfree="${i}">Obra-prima</button>`:''}<button class="mini ghost" data-wdel="${i}" aria-label="Tirar ${esc(e.n)}">×</button></div></div>`).join('')||'<p class="dim small">Nada ainda.</p>'}
+${ciForm('w')}<label style="margin-top:12px"><span class="lab">Coisas do dia a dia</span><textarea id="w-itens">${esc(D.itens)}</textarea></label></div></div>`},
+ v:()=>eqCost(D)>2*riqueza({...D,habs:finalHabs(D)})?'Você passou dos espaços de compra.':''},
+{t:'Relações',r:()=>`<h2>Relações</h2><p class="dim" style="max-width:64ch">Anote as pessoas que importam pro seu personagem: alguém do grupo que ele já conheça, família, amigos. Grau 1 é afinidade, 3 é alguém por quem ele faria qualquer coisa. Cada relação vale uma vez por missão.</p>
+${T(['Grau','O que dá quando invocada'],[['1 · Afinidade','+1d6 num teste ligado à pessoa'],['2 · Vínculo','+1d8, ou uma ação pra ela recuperar 2d4 PD'],['3 · Devoção','+1d12, 2d6 PD, ou ação extra pra salvá-la']],true)}
+<div id="w-rels">${relRows(D.rel,'w')}</div><button id="w-addrel">Adicionar relação</button>`,v:()=>''},
+{t:'Pro mestre',r:()=>`<h2>Só pro mestre</h2><p class="dim" style="max-width:64ch">Ninguém do grupo vê isso. Quanto mais concreto, melhor.</p>
+<label><span class="lab">Do que tem medo</span><textarea id="w-medo">${esc(D.medo)}</textarea></label><label style="margin-top:12px"><span class="lab">Quem ama na cidade</span><textarea id="w-ama">${esc(D.ama)}</textarea></label><label style="margin-top:12px"><span class="lab">Um segredo</span><textarea id="w-segredo">${esc(D.segredo)}</textarea></label>`,v:()=>''},
+{t:'Pronto',r:()=>{syncDraft();const P=PERFIL[D.perfil];return `<h2>${esc(D.nome)}</h2><p class="dim">${P.nome} · ${esc(D.vocacao)} · nível 1</p>
+<div class="two"><div><h3>Atributos</h3><p>${Object.keys(ATTR).map(k=>`${ATTR[k]} <b>${D.attrs[k]}</b>`).join(' · ')}</p><h3>Vida</h3><p><b>${D.pv.m} PV</b> · <b>${D.pd.m} PD</b> (${DIST[D.dist].n})</p><h3>Perícias treinadas</h3><p>${allSkillKeys().filter(k=>skillDie(D,k)!=='d4').map(k=>`${skName(k)} ${skillDie(D,k)}`).join(', ')}</p></div>
+<div><h3>Habilidades</h3><p>${[P.hab,...D.habs].map(h=>`<b>${h.nome}</b>`).join(', ')}</p><h3>Equipamento</h3><p>${D.equip.map(e=>esc(e.n)).join(', ')||'nada comprado'}${D.itens?'; '+esc(D.itens):''}</p><h3>Relações</h3><p>${D.rel.filter(r=>r.nome).map(r=>`${esc(r.nome)} (${esc(r.rotulo)}, ${r.grau})`).join(', ')||'nenhuma'}</p></div></div>
+<p class="small dim" style="margin-top:12px">Ao criar, a ficha abre pronta pra jogar. Depois toque em <b>Enviar pro mestre</b> pra copiar e mandar.</p>`},v:()=>''}];
+const T=(head,rows,stack)=>`<div class="scroll"><table class="${stack?'stack':''}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function vocList(q){q=(q||'').toLowerCase();return VOC.map(([vn,h],i)=>(!q||(vn+h.nome+h.texto).toLowerCase().includes(q))?`<button class="opt ${D.voc===i?'sel':''}" data-voc="${i}"><span class="ot">${vn}</span><span class="os">${h.nome} · ${h.tipo}${h.custo?' · '+h.custo:''}</span><span class="ap">${h.texto}</span></button>`:'').join('')+`<button class="opt ${D.voc===-2?'sel':''}" data-voc="-2" style="border-style:dashed"><span class="ot">Criar a minha</span><span class="os">Nenhuma combina? Escreva a sua habilidade.</span><span class="ap">O mestre aprova ou ajusta.</span></button>`}
+function wRender(keepScroll,dir){const st=WSTEPS[WS];$('wprog').innerHTML=WSTEPS.map((s,i)=>`<button class="${i===WS?'on':i<WS?'done':''}" data-ws="${i}" ${i>WS?'disabled':''}>${i+1}. ${s.t}</button>`).join('');
+$('wbody').innerHTML=st.r();pillTabs($('wprog'));if(dir)replay($('wbody'),dir>0?'sl':'sr');if(keepScroll)$('wbody').querySelectorAll('.counter').forEach(c=>replay(c,'bump'));$('werr').textContent='';$('wback').disabled=WS===0;$('wnext').textContent=WS===WSTEPS.length-1?'Criar ficha':'Próximo';
+DB.draft.s=WS;save();const on=$('wprog').querySelector('.on');on&&on.scrollIntoView({block:'nearest',inline:'center'});if(!keepScroll)window.scrollTo(0,0)}
+const re=()=>wRender(true);
+$('wnext').onclick=()=>{const err=WSTEPS[WS].v();if(err){$('werr').textContent=err;return}
+if(WS<WSTEPS.length-1){WS++;wRender(false,1);return}
+syncDraft();const c=JSON.parse(JSON.stringify(D));c.id=uid();DB.chars[c.id]=c;DB.cur=c.id;C=c;DB.draft=null;EDIT=false;save();renderAll();location.hash='ficha';toast('Ficha criada!')};
+$('wback').onclick=()=>{if(WS>0){WS--;wRender(false,-1)}};
+const wv=$('v-criar');
+wv.addEventListener('input',e=>{const t=e.target;const m={'w-nome':'nome','w-jogador':'jogador','w-quem':'quem','w-porque':'porque','w-vocacao':'vocacao','w-itens':'itens','w-medo':'medo','w-ama':'ama','w-segredo':'segredo'};
+if(m[t.id]){D[m[t.id]]=t.value;save();return}
+const vc={'w-vc-nome':'nome','w-vc-tipo':'tipo','w-vc-custo':'custo','w-vc-txt':'texto'};if(vc[t.id]){D.vocCustom[vc[t.id]]=t.value;save();return}
+if(t.id==='w-vq'){$('w-vlist').innerHTML=vocList(t.value);return}
+if(t.dataset.wnota!==undefined){D.equip[+t.dataset.wnota].nota=t.value;save();return}
+if(t.dataset.wrel!==undefined){D.rel[+t.dataset.wrel][t.dataset.k]=t.value;save()}});
+wv.addEventListener('change',e=>{if(e.target.id==='w-vc-tipo'){D.vocCustom.tipo=e.target.value;save()}if(e.target.id==='w-dedic'){D.dedic=e.target.value;if(D.dedic)D.per[D.dedic]='d4';save();re()}});
+wv.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.ws!==undefined){const n=+d.ws;const dr=n>WS?1:n<WS?-1:0;WS=n;wRender(false,dr);return}
+if(d.perf){if(D.perfil!==d.perf)D.talento=-1;D.perfil=d.perf;re();return}
+if(d.voc!==undefined){const i=+d.voc;if(D.voc!==i){const old=vocHab(D);if(old&&old.nome==='Dedicação')D.dedic='';D.talento=-1;if(i>=0&&(!D.vocacao||VOC.some(x=>x[0]===D.vocacao)))D.vocacao=VOC[i][0]}D.voc=i;const y=window.scrollY;re();window.scrollTo(0,y);if(i===-2){const f=$('w-vc-nome');if(f){f.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});f.focus({preventScroll:true})}}return}
+if(d.tal!==undefined){D.talento=+d.tal;const y=window.scrollY;re();window.scrollTo(0,y);return}
+if(d.wa){const[k,n]=d.wa.split(':');D.attrs[k]=step(D.attrs[k],+n);if(ix(D.attrs[k])<1)D.attrs[k]='d6';re();return}
+if(d.wp){D.per[d.wp]=D.per[d.wp]==='d4'?'d6':'d4';const y=window.scrollY;re();window.scrollTo(0,y);return}
+if(d.dist){D.dist=d.dist;re();return}
+if(d.wadd!==undefined){D.equip.push({n:ITEMS[+d.wadd][0]});const y=window.scrollY;re();window.scrollTo(0,y);return}
+if(d.wdel!==undefined){D.equip.splice(+d.wdel,1);re();return}
+if(d.wfree!==undefined){D.equip[+d.wfree].free=true;re();return}
+if(b.id==='wci-add'){const it=ciRead('w');if(it){D.equip.push(it);re()}return}
+if(b.id==='w-addrel'){D.rel.push({nome:'',rotulo:'',grau:1,usada:false});re();return}
+if(d.wrg){const[i,g]=d.wrg.split(':').map(Number);D.rel[i].grau=D.rel[i].grau===g?g-1:g;re();return}
+if(d.wdelrel!==undefined){D.rel.splice(+d.wdelrel,1);re();return}});
+
+/* ---------- compêndio ---------- */
+let HT='executor';
+function compCard(h,extra,addKey){return `<div class="card ${h.tipo==='passiva'?'pas':''}"><h3>${esc(h.nome)}</h3><span class="src">${h.tipo}${extra?' · '+extra:''}</span>${h.custo?`<div class="cost">Custo: ${h.custo}</div>`:''}<p>${h.texto}</p><p class="apr on"><b>Aprimorado:</b> ${h.aprim}</p>${h.max?`<p class="apr on"><b>Máximo:</b> ${h.max}</p>`:''}${addKey?`<button class="act mini" data-add="${addKey}">Adicionar à minha ficha</button>`:''}</div>`}
+function renderComp(){const q=($('habq').value||'').toLowerCase();const f=h=>!q||(h.nome+h.texto+h.aprim+(h.custo||'')).toLowerCase().includes(q);
+const tabs=[['executor','Executor'],['analista','Analista'],['vigilante','Vigilante'],['voc','Vocações']];
+$('htabs').innerHTML=tabs.map(([k,n])=>`<button class="${k===HT?'on':''}" data-ht="${k}">${n}</button>`).join('');
+let html='';if(HT==='voc'){html=`<p class="dim small">A de nível 1 vem da sua vocação. Com Treinamento, você pode aprender a de qualquer outra.</p><div class="cards">${VOC.map(([vn,h],i)=>f(h)||vn.toLowerCase().includes(q)?compCard(h,vn,'v:'+i):'').join('')}</div>`}
+else{const P=PERFIL[HT];html=`<p><b style="color:${P.cor}" class="fell">${P.lema}.</b> ${P.desc}</p><h3>Habilidade do perfil</h3><div class="cards" style="margin-bottom:18px">${compCard(P.hab,'automática')}</div><h3>Aprendidas com Treinamento</h3><div class="cards">${P.habs.map((h,i)=>f(h)?compCard(h,'',HT+':'+i):'').join('')}</div>`}
+$('hbody').innerHTML=html;pillTabs($('htabs'))}
+$('habq').oninput=renderComp;
+$('htabs').onclick=e=>{const b=e.target.closest('[data-ht]');if(b){HT=b.dataset.ht;renderComp();replay($('hbody'),'sw')}};
+$('hbody').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;if(!C){toast('Crie uma ficha primeiro');return}const[l,i]=b.dataset.add.split(':');
+const h=l==='v'?VOC[+i][1]:PERFIL[l].habs[+i];if(l!=='v'&&l!==C.perfil){toast('Essa é de outro perfil: só com o aval do mestre');}
+if(hasHab(C,h.nome)){toast('Já está na ficha');return}C.habs.push({...h,fonte:l==='v'?'Vocação '+VOC[+i][0]:'Treinamento',nv:0});save();renderHabs();toast(h.nome+' foi pra ficha de '+(C.nome||'sem nome'))});
+
+/* ---------- guia ---------- */
+const GUIA={
+'Testes':`<h2>Como se rola</h2><p>Role o dado do <b>atributo</b> e o da <b>perícia</b> e some. Igualou ou passou a <b>DT</b>, sucesso. A DT padrão é <b>7</b>.</p>
+<p><b>RA</b> é o maior dado que saiu e <b>RB</b> o menor. Dano e várias regras usam esses valores, não a soma.</p>
+<p><b>Crítico:</b> dois dados com o mesmo valor, 6 ou mais. Passa direto. Em ataque e teste estendido, soma também a segunda maior rolagem.<br><b>Falha crítica:</b> todos os dados em 1. Falha direto e o mestre aplica um efeito.</p>
+<p><b>Passos:</b> bônus e penalidades sobem ou descem o dado na escada d4 → d6 → d8 → d10 → d12. <b>Dados bônus</b> (+d4, +d6) rolam junto. Máximo de 4 dados rolados e 3 somados; com 4, descarte o menor antes de ver o crítico.</p>
+<p><b>Ajudar:</b> gasta sua ação e exige a perícia em d6 ou mais. Com d6 ou d8 o aliado ganha +1 passo; com d10 ou d12, +2 passos.</p>
+<p><b>Teste oposto:</b> os dois rolam, maior resultado vence. Empate, rolem de novo.</p>
+<details><summary>Falha crítica (1d8)</summary>${T(['1d8','Efeito'],[['1','Vexame: você narra o tropeço'],['2','Machucado: Físico −1 passo até o fim da cena'],['3','Desatenção: Mente −1 passo até o fim da cena'],['4','Irritação: Emoção −1 passo até o fim da cena'],['5','Acidente: perde 1d4 PV'],['6','Frustração: perde 1d4 PD'],['7','Perda: some um item que você carregava'],['8','Nada além da falha']])}</details>`,
+'Investigação':`<h2>Investigando</h2><p>O mestre descreve o lugar e os <b>pontos de interesse</b>. Na sua vez, escolha um e faça uma ação:</p>
+${T(['Ação','O que faz'],[['Investigar','Escolha uma perícia e diga o dado dela. Você recebe de graça tudo daquela perícia com DT menor ou igual às faces do dado (d8 = até DT 8). Depois pode Aprofundar.'],['Interagir','Algo simples: abrir a gaveta, virar a foto. O mestre conta o que acontece ou pede um teste. Encerra sua vez.'],['Aprofundar: Observar','Escolha outra perícia e receba as informações dela pelo dado, sem rolar e sem custo.'],['Aprofundar: Examinar','Role a perícia que usou. Recebe tudo com DT até o resultado. Se não descobrir nada novo, perde 1 PD.'],['Recapitular','Intuição DT 10 pra juntar as pistas. Uma vez por cena, depois de um sucesso.'],['Compartilhar','Um aliado testa DT 10 como ação livre pra repassar o que sabe.'],['Usar habilidade ou item','Normalmente dá +1 passo no teste ligado a ele.']],true)}
+<p><b>Sobrecarga mental:</b> no fim de cada rodada de investigação, todos podem perder PD. Quanto mais tempo num lugar ruim, mais caro fica ficar ali.</p>`,
+'Combate':`<h2>Combate</h2><p>Uma ação por rodada, sem iniciativa. A rodada tem três fases; agir numa impede agir nas seguintes. Quem não age em nenhuma perde a rodada. Tudo numa fase acontece ao mesmo tempo, mas fases anteriores vêm antes: derrubar alguém à distância impede o corpo a corpo dele.</p>
+${T(['Fase','O que entra'],[['Geral','Tudo que não é ataque: habilidades, itens, fugir, se mover, investigar'],['Ataque à distância','Atirar, arremessar'],['Ataque corpo a corpo','Golpear e manobras']])}
+<h3>Atacar</h3><p>Luta (corpo a corpo) ou Pontaria (distância) contra <b>DT 7</b>; alcance longo, DT +3. Dano = <b>RA + bônus da arma</b>. Dois personagens se atacando corpo a corpo fazem teste oposto: maior acerta, empate os dois acertam, e ninguém acerta se não chegar a 7. Atirar em quem está num corpo a corpo: −2 passos. Com uma arma em cada mão, dois ataques na mesma ação, mas o dano usa a RB.</p>
+<h3>Ações gerais</h3>${T(['Ação','O que faz'],[['Atrapalhar','Perícia que fizer sentido contra Percepção do alvo. Vencendo, ele tem −1 passo em tudo até o fim da rodada.'],['Defender-se','Acrobacia +1d6 (Luta, se for corpo a corpo) contra um ataque escolhido antes da rolagem. Vencendo, não sofre dano, mas também não causa.'],['Fintar','Enganação contra Intuição. Vencendo, +2 passos no próximo ataque contra o alvo.'],['Mirar','Na próxima rodada, +1d6 nos ataques à distância contra o alvo.'],['Preparar','Declare uma ação e um gatilho. Ela acontece antes do gatilho e pode impedi-lo.'],['Erguer-se / sacar','Ação, ou livre com −1 passo em tudo na rodada.'],['Jogar-se no chão','Livre. Vale a partir da próxima rodada.']],true)}
+<details><summary>Manobras e situações</summary>${T(['Regra','Efeito'],[['Agarrar','Alvo imóvel, −1 passo no ataque. Solta-se com ação e novo teste oposto.'],['Derrubar','Alvo caído. Vencendo por 5+, dano igual à RB.'],['Desarmar','Alvo larga o item. Por 5+, você pega ou arremessa.'],['Empurrar','Alguns metros pra trás. Por 5+, −1 passo no próximo teste dele.'],['Caído','−1 passo em testes físicos. Corpo a corpo contra ele +1 passo; à distância, DT +3.'],['Cobertura','Leve: DT +3. Total: não pode ser atacado.'],['Escuridão ou névoa','Leve: −1 passo pra atacar. Total: −2 passos.'],['Armadura','Ao sofrer dano, gaste 1 ponto de armadura (ação livre) pra reduzir 10.']],true)}</details>`,
+'Ferimentos':`<h2>Quando o corpo ou a mente cedem</h2><p><b>Dano físico</b> tira PV. <b>Dano emocional</b> tira PD.</p>
+<h3>Teste de lesão</h3><p>Chegou a 0 PV, ou levou dano já em 0: <b>Físico + Vigor</b> contra DT 7 (+3 por teste já feito na cena). Crítico, volta com 1 PV. Sucesso, fica <b>inconsciente e morrendo</b> e testa de novo a cada rodada. Falha, rola na tabela de lesões. Falha crítica, morre.</p>
+<h3>Teste de trauma</h3><p>Chegou a 0 PD, ou levou dano emocional já em 0: <b>Emoção + Disciplina</b> contra DT 7 (+3 por teste já feito na cena). Passou, aguentou. Falhou, rola na tabela de traumas.</p>
+<p class="small dim">As duas tabelas somam o bônus do patamar: Veterano +1, Elite +2, Lenda +3.</p>
+<details><summary>Lesões (1d20)</summary>${T(['1d20','Lesão'],[['1–4','Morte súbita'],['5–9','Morte lenta: acorda com 1 PV, age mais uma rodada e morre'],['10','Laceração: −2 PV máximos'],['11','Perde um olho: −1 em Percepção e Pontaria'],['12','Perde uma mão'],['13','Perde um pé: −2 passos pra correr'],['14','Tendão: −2 em Acrobacia'],['15','Músculo: −2 em Atletismo'],['16','Órgão interno: −2 em Vigor'],['17','Órgão sensorial: −2 em Percepção'],['18','Cicatriz: −2 em Carisma, +1 em Intimidar'],['19','Contusão: Físico −1 passo até o fim da cena'],['20+','Adrenalina: volta com 1 PV, sem sequela']])}</details>
+<details><summary>Traumas (1d20)</summary>${T(['1d20','Trauma'],[['1–4','Colapso total: personagem perdido'],['5–6','Estresse pós-traumático: +1 em todo dano emocional'],['7–8','Degradação cognitiva: −1 em Mente'],['9–10','Mácula psíquica: −1 em Emoção'],['11–12','Chaga da alma: −2 PD máximos'],['13–14','Retração: −2 em Carisma e Intuição'],['15–17','Pânico: recebe dado de pavor'],['18–19','Estupor: perde a próxima ação'],['20+','Fôlego: +1 PD, sem sequela']])}</details>`,
+'Medo e relações':`<h2>Medo</h2><p>Algumas coisas te dão um <b>dado de pavor</b> (começa em d6; se receber de novo, sobe um passo). Ele rola junto em todo teste e não soma: <b>anula os seus dados que saírem menores que ele</b> (empate não anula). Se anular todos, é falha crítica.</p>
+${T(['Opção','Como'],[['Vencer','Se o dado de pavor sair 1, o medo passa.'],['Controlar','Antes do teste, gaste 1 PD: o pavor desce 1 passo.'],['Abraçar','Antes do teste, gaste 5 PD: o pavor vira um dado bônus a seu favor.']],true)}
+<h2 style="margin-top:20px">Relações</h2><p>Cada relação pode ser invocada <b>uma vez por missão</b>, descrevendo o sentimento na hora. Escolha um benefício do grau dela:</p>
+${T(['Grau','Benefício (um)'],[['1 · Afinidade','+1d6 num teste ligado à pessoa ou pra ajudá-la'],['2 · Vínculo','+1d8 no teste, ou uma ação pra ela recuperar 2d4 PD'],['3 · Devoção','+1d12 no teste, ou ela recupera 2d6 PD, ou uma ação extra pra salvá-la do perigo']],true)}`,
+'Descanso':`<h2>Interlúdio</h2><p>Entre uma investigação e outra, cada personagem faz <b>duas</b> destas ações:</p>
+${T(['Ação','O que faz'],[['Descansar','Recupera PV conforme o lugar: precário, metade do nível; normal, o nível; confortável, o dobro; luxuoso, o triplo.'],['Relaxar','Recupera PD do mesmo jeito. Cada personagem a mais relaxando junto dá +1 PD pra todos que relaxaram.'],['Consertar item','Conserta um item quebrado; armadura volta com todos os pontos.'],['Exercitar-se','Ganha 1d6 pra um teste de Físico até o fim da missão.'],['Ler','Ganha 1d6 pra um teste de Mente até o fim da missão.']],true)}`,
+'Evolução':`<h2>Subindo de nível</h2><p>O mestre diz quando. Todo nível dá os PV e PD da sua distribuição e <b>2 pontos de perícia</b> (cada ponto sobe uma perícia um passo, até o máximo do patamar).</p>
+${T(['Nível','Ganha','Patamar'],LEVELS.map(([n,g])=>[n,g,PAT[patIx(n)].n+' (perícia até '+PAT[patIx(n)].max+')']))}
+<p><b>Treinamento:</b> aprende uma habilidade nova do seu perfil ou de qualquer vocação, ou aprimora uma que já tem. O mestre também pode dar Treinamento depois de um longo período de esforço.</p><p><b>Aumento de atributo:</b> um atributo sobe um passo, até d12.</p><p><b>Riqueza</b> começa em 1 e sobe 1 por patamar; espaços de compra são o dobro da riqueza.</p>`};
+let GT='Testes';
+function renderGuide(){$('gtabs').innerHTML=Object.keys(GUIA).map(k=>`<button role="tab" aria-selected="${k===GT}" class="${k===GT?'on':''}" data-gt="${k}">${k}</button>`).join('');$('gbody').innerHTML=GUIA[GT];pillTabs($('gtabs'))}
+$('gtabs').onclick=e=>{const b=e.target.closest('[data-gt]');if(b){GT=b.dataset.gt;renderGuide();replay($('gbody'),'sw')}};
+
+/* ---------- rotas ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='criar'){startDraft(!DB.draft||!DB.draft.c.nome);location.hash='criar';if(location.hash==='#criar')route()}});
+const VIEWS=['ficha','criar','habilidades','guia'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'ficha';VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('nav.rail a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('roll').classList.remove('on');moveInd(route.done);route.done=true;const ve=$('v-'+v);replay(ve,'enter');clearTimeout(route.t);route.t=setTimeout(()=>ve.classList.remove('enter'),900);if(v==='guia')pillTabs($('gtabs'));if(v==='habilidades')pillTabs($('htabs'));
+if(v==='criar'){if(!D)startDraft(false);wRender()}else window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{moveInd(false);['gtabs','htabs','wprog'].forEach(id=>{const b=$(id);if(b){b._pv=null;pillTabs(b)}})},120)});
+window.UZ={get DB(){return DB},get C(){return C},setC(c){C=c;DB.cur=c.id},save,renderAll,toast};
+renderAll();renderComp();renderGuide();route();
+window.__test={resolve,toMd,skillCheck,calcPV,calcPD,get D(){return D},get C(){return C}};
+}
+
+</script>
+<script>window.UZ_TIPO="local"</script>
+<script src="config.js"></script>
+<script src="sync.js"></script>
+</body>
+</html>
