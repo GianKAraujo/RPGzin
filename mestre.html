@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mesa do Mestre · Vila dos Caramujos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0b0a;--panel:#151310;--panel2:#1c1915;--ink:#ece5d6;--dim:#a79f90;--line:#3d362e;--red:#c8402f;--pv:#d0503c;--pd:#8fb0c4;--exe:#c8553c;--ana:#6b95c6;--vig:#7fa25f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Spectral,Georgia,serif}
+.wrap{max-width:1280px;margin:0 auto;padding:24px max(16px,3vw) 60px}
+h1,h2,h3,.fell{font-family:"IM Fell English SC",Georgia,serif;font-weight:400}
+h1{font-size:clamp(32px,4.5vw,46px);margin:0;line-height:1.05}
+h2{font-size:28px;margin:0;line-height:1.1}
+h3{font-size:18px;margin:14px 0 4px;color:var(--dim)}
+.dim{color:var(--dim)}.small{font-size:14px}
+a{color:var(--ink)}
+button,input{font:inherit;color:var(--ink)}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:4px;min-height:40px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button.prim{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.ghost{background:transparent}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pd);outline-offset:2px}
+input{background:#100f0d;border:1px solid var(--line);border-radius:4px;padding:8px 10px;min-height:42px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#login{max-width:420px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:24px}
+#login input{width:100%;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.head{display:flex;gap:14px;align-items:flex-start}
+.head img{width:72px;height:72px;object-fit:cover;border-radius:4px;border:1px solid var(--line);flex:none}
+.badge{display:inline-block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:3px;padding:0 6px;margin-left:6px;vertical-align:middle;color:var(--dim)}
+.badge.fora{border-color:var(--pd);color:var(--pd)}
+.res{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;margin-top:10px}
+.res .k{font-family:"IM Fell English SC",serif;font-size:20px}
+.meter{height:10px;background:#100f0d;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.meter i{display:block;height:100%}
+.attrs{display:flex;gap:16px;margin-top:6px}
+.attrs b{font-family:"IM Fell English SC",serif;font-size:20px;font-weight:400}
+ul{margin:0;padding-left:18px}
+.hooks{background:#100f0d;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:4px;padding:8px 12px;margin-top:8px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details summary{cursor:pointer;color:var(--dim);margin-top:8px}
+.empty{color:var(--dim);text-align:center;padding:60px 0}
+.err{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="login">
+    <h2>Mesa do mestre</h2>
+    <p class="dim small">Digite a senha do mestre que tu definiu no Supabase.</p>
+    <form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="senha"><button class="prim" style="width:100%">Entrar</button></form>
+    <p id="lerr" class="err small"></p>
+  </section>
+
+  <section id="main" hidden>
+    <header>
+      <div><h1>Mesa do mestre</h1><p class="dim small" id="info"></p></div>
+      <div class="bar"><button id="ref">Atualizar</button><button id="out" class="ghost">Sair</button></div>
+    </header>
+    <div id="list" class="grid"></div>
+  </section>
+</div>
+
+<script src="config.js"></script>
+<script>
+const CFG=window.UZ_CONFIG||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl=s=>esc(s).replace(/\n/g,'<br>');
+const PER={acrobacia:'Acrobacia',atletismo:'Atletismo',carisma:'Carisma',crime:'Crime',disciplina:'Disciplina',enganacao:'Enganação',furtividade:'Furtividade',intimidar:'Intimidar',intuicao:'Intuição',inspecionar:'Inspecionar',luta:'Luta',maquinas:'Máquinas',medicina:'Medicina',ocultismo:'Ocultismo',percepcao:'Percepção',pontaria:'Pontaria',sobrevivencia:'Sobrevivência',tecnologia:'Tecnologia',vigor:'Vigor'};
+const APT={artes:'Artes',atualidades:'Atualidades',exatas:'Exatas',humanas:'Humanas',religiao:'Religião',tatica:'Tática'};
+const PERFIL={executor:['Executor','var(--exe)'],analista:['Analista','var(--ana)'],vigilante:['Vigilante','var(--vig)']};
+const LAD=['d4','d6','d8','d10','d12'];
+const skName=k=>k.startsWith('apt:')?'Aptidão ('+(APT[k.slice(4)]||k.slice(4))+')':(PER[k]||k);
+
+async function rpc(fn,body){
+  const r=await fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:CFG.anonKey,'Content-Type':'application/json'},/^eyJ/.test(CFG.anonKey)?{Authorization:'Bearer '+CFG.anonKey}:{}),body:JSON.stringify(body)});
+  const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){d=t}
+  if(!r.ok)throw new Error((d&&(d.message||d.hint))||('Erro '+r.status));
+  return d;
+}
+function ago(ts){const s=(Date.now()-new Date(ts))/1000;if(s<60)return'agora';if(s<3600)return Math.floor(s/60)+' min atrás';if(s<86400)return Math.floor(s/3600)+' h atrás';return new Date(ts).toLocaleDateString('pt-BR')}
+const meter=(v,m,col)=>`<div class="meter"><i style="width:${m?Math.max(0,Math.min(100,v/m*100)):0}%;background:${col}"></i></div>`;
+
+function card(row){
+  const c=row.data||{};const P=PERFIL[c.perfil]||[c.perfil||'—','var(--dim)'];
+  const per=c.per||{};
+  const skills=Object.keys(per).filter(k=>per[k]&&per[k]!=='d4').sort((a,b)=>LAD.indexOf(per[b])-LAD.indexOf(per[a]));
+  if(c.dedic&&!skills.includes(c.dedic))skills.unshift(c.dedic);
+  const habs=(c.habs||[]).map(h=>esc(h.nome)+(h.nv?' (aprimorada)':''));
+  const itens=(c.equip||[]).map(e=>esc(e.n)+(e.nota?' — '+esc(e.nota):''));
+  const rel=(c.rel||[]).map(r=>`${esc(r.nome)}: ${esc(r.rotulo)} (grau ${esc(r.grau)})`);
+  const pv=c.pv||{v:0,m:0},pd=c.pd||{v:0,m:0};
+  return `<article class="card">
+    <div class="head">${c.foto?`<img alt="" src="${esc(c.foto)}">`:''}
+      <div><h2>${esc(c.nome)||'Sem nome'}${row.tipo==='forasteiro'?'<span class="badge fora">Forasteiro</span>':''}</h2>
+      <div class="dim small">${esc(c.jogador)||'jogador?'} · <span style="color:${P[1]}">${esc(P[0])}</span> · ${esc(c.vocacao)||'—'} · nível ${esc(c.nivel)}</div></div></div>
+    <div class="res">
+      <span class="k">PV</span>${meter(pv.v,pv.m,'var(--pv)')}<span>${esc(pv.v)}/${esc(pv.m)}</span>
+      <span class="k">PD</span>${meter(pd.v,pd.m,'var(--pd)')}<span>${esc(pd.v)}/${esc(pd.m)}</span>
+      <span class="k">Marcas</span>${meter(c.espiral||0,6,'var(--red)')}<span>${esc(c.espiral||0)}/6</span>
+    </div>
+    <div class="attrs"><span>Físico <b>${esc(c.attrs?.F)}</b></span><span>Mente <b>${esc(c.attrs?.M)}</b></span><span>Emoção <b>${esc(c.attrs?.E)}</b></span></div>
+    ${skills.length?`<h3>Perícias</h3><div class="small">${skills.map(k=>`${esc(skName(k))} ${c.dedic===k?'<b>(dedicação)</b>':esc(per[k])}`).join(' · ')}</div>`:''}
+    ${habs.length?`<h3>Habilidades</h3><div class="small">${habs.join(' · ')}</div>`:''}
+    ${(itens.length||c.itens)?`<h3>Itens</h3><ul class="small">${itens.map(i=>`<li>${i}</li>`).join('')}${c.itens?`<li>${nl(c.itens)}</li>`:''}</ul>`:''}
+    ${rel.length?`<h3>Relações</h3><ul class="small">${rel.map(r=>`<li>${r}</li>`).join('')}</ul>`:''}
+    ${(c.medo||c.ama||c.segredo)?`<div class="hooks small"><div><b>Medo:</b> ${nl(c.medo)}</div><div><b>Quem ama:</b> ${nl(c.ama)}</div><div><b>Segredo:</b> ${nl(c.segredo)}</div></div>`:''}
+    <details><summary>Quem é, anotações</summary><div class="small"><p><b>Quem é:</b> ${nl(c.quem)}</p><p><b>${row.tipo==='forasteiro'?'O que trouxe':'Por que não vai embora'}:</b> ${nl(c.porque)}</p><p><b>Anotações:</b> ${nl(c.notas)}</p></div></details>
+    <div class="foot"><span class="dim small">salva ${ago(row.updated_at)}</span><button class="ghost" data-del="${esc(row.id)}" data-nome="${esc(c.nome)}">Apagar</button></div>
+  </article>`;
+}
+
+let PW=sessionStorage.getItem('uz-mestre')||'',timer;
+async function load(){
+  try{
+    const rows=await rpc('listar_fichas',{p_senha:PW});
+    $('login').hidden=true;$('main').hidden=false;
+    $('list').innerHTML=rows.length?rows.map(card).join(''):'<p class="empty">Nenhuma ficha ainda. Quando os jogadores derem nome à ficha, ela aparece aqui.</p>';
+    $('info').textContent=rows.length+' ficha(s) · atualiza sozinho a cada 15 s';
+    clearTimeout(timer);timer=setTimeout(load,15000);
+  }catch(e){
+    if(/senha/.test(e.message)){sessionStorage.removeItem('uz-mestre');$('main').hidden=true;$('login').hidden=false;$('lerr').textContent=PW?'Senha errada.':''}
+    else{$('info').textContent='Não deu pra atualizar: '+e.message;clearTimeout(timer);timer=setTimeout(load,15000)}
+  }
+}
+$('lf').onsubmit=e=>{e.preventDefault();PW=$('pw').value;sessionStorage.setItem('uz-mestre',PW);load()};
+$('ref').onclick=load;
+$('out').onclick=()=>{sessionStorage.removeItem('uz-mestre');PW='';clearTimeout(timer);$('main').hidden=true;$('login').hidden=false};
+$('list').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(!confirm(`Apagar a ficha "${b.dataset.nome||'sem nome'}" do banco? Não dá pra desfazer. O jogador ainda tem a cópia no navegador dele.`))return;
+  try{await rpc('apagar_ficha',{p_senha:PW,p_id:b.dataset.del});load()}catch(er){alert('Não deu pra apagar: '+er.message)}};
+if(!CFG.url||!CFG.anonKey){$('lerr').textContent='Preencha o config.js com a URL e a chave anon do Supabase.';$('lf').hidden=true}
+else if(PW)load();
+</script>
+</body>
+</html>
