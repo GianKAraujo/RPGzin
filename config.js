@@ -3,6 +3,6 @@
    publishable "sb_publishable_..." ou a antiga anon "eyJ...").
    A chave anon é pública: pode ir pro GitHub sem problema. */
 window.UZ_CONFIG = {
-  url: '',      // ex.: 'https://abcdefgh.supabase.co'
-  anonKey: ''   // ex.: 'sb_publishable_...' ou 'eyJhbGciOi...'
+  url: 'https://ndtzppnhqzigzdlixihl.supabase.co',
+  anonKey: 'sb_publishable_kUoO2w1Nd9am4rKeCI5ogg_nL8Mcmw_'
 };
