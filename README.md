@@ -59,6 +59,8 @@ Pra atualizar, é só subir os arquivos de novo (ou dar commit e push).
 ## Observações
 
 - A mesa do mestre se atualiza sozinha a cada 15 segundos.
+- O nível de espiralomania (0 a 4) só aparece e só muda na mesa do mestre, nos botões − e +. O jogador não vê, e a ficha dele nunca sobrescreve esse valor.
+- Banco criado antes da espiralomania: rode `migracao-espiralomania.sql` uma vez no SQL Editor.
 - Apagar uma ficha no mestre só tira ela do banco. O jogador ainda tem a cópia no navegador, e ela volta pro banco se ele editar de novo.
 - Como a chave anon é pública, qualquer pessoa com o link consegue criar fichas novas. Se aparecer lixo, apague pelo mestre.
 - No plano grátis, o Supabase pausa projetos parados por um tempo. Se a nuvem ficar "offline", reative o projeto no painel.

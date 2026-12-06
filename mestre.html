@@ -42,6 +42,10 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
 .meter{height:10px;background:#100f0d;border:1px solid var(--line);border-radius:2px;overflow:hidden}
 .meter i{display:block;height:100%}
 .attrs{display:flex;gap:16px;margin-top:6px}
+.esp{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 10px;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:4px;background:#100f0d}
+.esp .k{font-family:"IM Fell English SC",serif;font-size:20px;margin-right:auto}
+.esp button{min-height:34px;min-width:34px;padding:0 10px}
+.esp .lv{min-width:110px;text-align:center}
 .attrs b{font-family:"IM Fell English SC",serif;font-size:20px;font-weight:400}
 ul{margin:0;padding-left:18px}
 .hooks{background:#100f0d;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:4px;padding:8px 12px;margin-top:8px}
@@ -79,6 +83,7 @@ const PER={acrobacia:'Acrobacia',atletismo:'Atletismo',carisma:'Carisma',crime:'
 const APT={artes:'Artes',atualidades:'Atualidades',exatas:'Exatas',humanas:'Humanas',religiao:'Religião',tatica:'Tática'};
 const PERFIL={executor:['Executor','var(--exe)'],analista:['Analista','var(--ana)'],vigilante:['Vigilante','var(--vig)']};
 const LAD=['d4','d6','d8','d10','d12'];
+const ESP=['—','Padrões','Atração','Formas','Fim'];
 const skName=k=>k.startsWith('apt:')?'Aptidão ('+(APT[k.slice(4)]||k.slice(4))+')':(PER[k]||k);
 
 async function rpc(fn,body){
@@ -106,8 +111,8 @@ function card(row){
     <div class="res">
       <span class="k">PV</span>${meter(pv.v,pv.m,'var(--pv)')}<span>${esc(pv.v)}/${esc(pv.m)}</span>
       <span class="k">PD</span>${meter(pd.v,pd.m,'var(--pd)')}<span>${esc(pd.v)}/${esc(pd.m)}</span>
-      <span class="k">Marcas</span>${meter(c.espiral||0,6,'var(--red)')}<span>${esc(c.espiral||0)}/6</span>
     </div>
+    <div class="esp"><span class="k">Espiralomania</span><button class="ghost" data-esp="${esc(row.id)}" data-n="${Math.max(0,(row.espiral||0)-1)}" aria-label="Descer nível">−</button><span class="lv">${row.espiral||0} · ${ESP[row.espiral||0]}</span><button class="ghost" data-esp="${esc(row.id)}" data-n="${Math.min(4,(row.espiral||0)+1)}" aria-label="Subir nível">+</button></div>
     <div class="attrs"><span>Físico <b>${esc(c.attrs?.F)}</b></span><span>Mente <b>${esc(c.attrs?.M)}</b></span><span>Emoção <b>${esc(c.attrs?.E)}</b></span></div>
     ${skills.length?`<h3>Perícias</h3><div class="small">${skills.map(k=>`${esc(skName(k))} ${c.dedic===k?'<b>(dedicação)</b>':esc(per[k])}`).join(' · ')}</div>`:''}
     ${habs.length?`<h3>Habilidades</h3><div class="small">${habs.join(' · ')}</div>`:''}
@@ -135,7 +140,8 @@ async function load(){
 $('lf').onsubmit=e=>{e.preventDefault();PW=$('pw').value;sessionStorage.setItem('uz-mestre',PW);load()};
 $('ref').onclick=load;
 $('out').onclick=()=>{sessionStorage.removeItem('uz-mestre');PW='';clearTimeout(timer);$('main').hidden=true;$('login').hidden=false};
-$('list').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+$('list').onclick=async e=>{const s=e.target.closest('[data-esp]');if(s){try{await rpc('marcar_espiral',{p_senha:PW,p_id:s.dataset.esp,p_nivel:+s.dataset.n});load()}catch(er){alert('Não deu pra mudar: '+er.message)}return}
+  const b=e.target.closest('[data-del]');if(!b)return;
   if(!confirm(`Apagar a ficha "${b.dataset.nome||'sem nome'}" do banco? Não dá pra desfazer. O jogador ainda tem a cópia no navegador dele.`))return;
   try{await rpc('apagar_ficha',{p_senha:PW,p_id:b.dataset.del});load()}catch(er){alert('Não deu pra apagar: '+er.message)}};
 if(!CFG.url||!CFG.anonKey){$('lerr').textContent='Preencha o config.js com a URL e a chave anon do Supabase.';$('lf').hidden=true}
