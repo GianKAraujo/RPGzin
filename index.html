@@ -20,7 +20,7 @@ main{position:relative;max-width:900px;margin:0 auto;padding:12vh max(18px,4vw) 
 .kicker{font-family:"IM Fell English",serif;font-style:italic;color:var(--dim);margin:0}
 h1{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;font-size:clamp(46px,9vw,92px);line-height:.95;margin:0}
 .lede{max-width:52ch;color:var(--dim);margin:0}
-.cards{display:grid;grid-template-columns:minmax(0,420px);gap:16px;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,420px));gap:16px;margin-top:10px}
 a.card{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:22px 22px 20px;transition:border-color .2s,transform .2s}
 a.card:hover{border-color:var(--dim);transform:translateY(-2px)}
 a.card:focus-visible{outline:2px solid var(--pd);outline-offset:3px}
@@ -44,6 +44,11 @@ footer a{color:var(--dim)}
       <h2>Morador</h2>
       <p>Você nasceu ou vive há anos na Vila. Conhece as ruas, as pessoas e o que não se fala em voz alta.</p>
       <span class="go">Abrir ficha →</span>
+    </a>
+    <a class="card" href="regras.html">
+      <h2>Regras</h2>
+      <p>Como se rola, investigação, portas trancadas, combate, ferimentos e medo.</p>
+      <span class="go">Ler regras →</span>
     </a>
   </div>
   <footer>

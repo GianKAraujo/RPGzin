@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regras · Vila dos Caramujos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0b0a;--panel:#151310;--ink:#ece5d6;--dim:#a79f90;--line:#3d362e;--red:#c8402f;--pd:#8fb0c4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Spectral,Georgia,serif}
+a{color:var(--ink)}
+h1,h2,h3,summary,th{font-family:"IM Fell English SC",Georgia,serif;font-weight:400}
+h1{font-size:clamp(40px,6vw,64px);line-height:1;margin:0 0 6px}
+h2{font-size:30px;margin:0 0 8px;line-height:1.15}
+h3{font-size:22px;margin:18px 0 4px;color:var(--dim)}
+p{margin:0 0 10px}
+.dim{color:var(--dim)}.small{font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:40px max(18px,4vw) 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+header{grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:18px}
+header a.back{font-size:15px;color:var(--dim);text-decoration:none}
+nav.toc{position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;gap:2px}
+nav.toc a{text-decoration:none;color:var(--dim);font-family:"IM Fell English SC",serif;font-size:20px;padding:4px 10px;border-left:2px solid transparent}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--red)}
+nav.toc a:focus-visible{outline:2px solid var(--pd);outline-offset:2px}
+section.rule{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:24px 26px;margin-bottom:20px}
+@media (max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);gap:20px}nav.toc{position:sticky;top:0;z-index:5;flex-direction:row;overflow-x:auto;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}nav.toc a{flex:none;white-space:nowrap;border-left:0;border-bottom:2px solid transparent;font-size:18px}nav.toc a.on{border-bottom-color:var(--red)}section.rule{padding:18px 16px}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 16px}
+th{text-align:left;font-family:"IM Fell English SC",serif;font-weight:400;font-size:17px;border-bottom:1px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid #2a251f;padding:7px 8px;vertical-align:top}
+td:first-child{white-space:nowrap;font-weight:600}
+details{border:1px solid var(--line);border-radius:4px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-family:"IM Fell English SC",serif;font-size:19px}
+.house{border-left:3px solid var(--red);padding:8px 14px;background:#1a1210;margin:10px 0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid #2a251f}.stack td{display:flex;gap:12px;border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l);flex:0 0 6.5em;color:var(--dim);font-weight:400}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="./">← Vila dos Caramujos</a><h1>Regras</h1><p class="dim">Ordem Paranormal 2 (playtest) com a Engenharia Reversa. O mestre tem a palavra final.</p></header>
+  <nav class="toc" id="toc" aria-label="Seções"></nav>
+  <main id="rules"></main>
+</div>
+<script>
+const PAT=[{n:'Iniciante',max:'d6'},{n:'Veterano',max:'d8'},{n:'Elite',max:'d10'},{n:'Lenda',max:'d12'}];
+const patIx=n=>n>=8?3:n>=5?2:n>=2?1:0;
+
+const LEVELS=[[1,'Habilidade de perfil e de vocação'],[2,'—'],[3,'Treinamento'],[4,'Aumento de atributo'],[5,'Treinamento'],[6,'—'],[7,'Treinamento'],[8,'Aumento de atributo'],[9,'Treinamento'],[10,'—']];
+const T=(head,rows,stack)=>`<div class="scroll"><table class="${stack?'stack':''}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+const GUIA={
+'Testes':`<h2>Como se rola</h2><p>Role o dado do <b>atributo</b> e o da <b>perícia</b> e some. Igualou ou passou a <b>DT</b>, sucesso. A DT padrão é <b>7</b>.</p>
+<p><b>RA</b> é o maior dado que saiu e <b>RB</b> o menor. Dano e várias regras usam esses valores, não a soma.</p>
+<p><b>Crítico:</b> dois dados com o mesmo valor, 6 ou mais. Passa direto. Em ataque e teste estendido, soma também a segunda maior rolagem.<br><b>Falha crítica:</b> todos os dados em 1. Falha direto e o mestre aplica um efeito.</p>
+<p><b>Passos:</b> bônus e penalidades sobem ou descem o dado na escada d4 → d6 → d8 → d10 → d12. <b>Dados bônus</b> (+d4, +d6) rolam junto. Máximo de 4 dados rolados e 3 somados; com 4, descarte o menor antes de ver o crítico.</p>
+<p><b>Ajudar:</b> gasta sua ação e exige a perícia em d6 ou mais. Com d6 ou d8 o aliado ganha +1 passo; com d10 ou d12, +2 passos.</p>
+<p><b>Teste oposto:</b> os dois rolam, maior resultado vence. Empate, rolem de novo.</p>
+<details><summary>Falha crítica (1d8)</summary>${T(['1d8','Efeito'],[['1','Vexame: você narra o tropeço'],['2','Machucado: Físico −1 passo até o fim da cena'],['3','Desatenção: Mente −1 passo até o fim da cena'],['4','Irritação: Emoção −1 passo até o fim da cena'],['5','Acidente: perde 1d4 PV'],['6','Frustração: perde 1d4 PD'],['7','Perda: some um item que você carregava'],['8','Nada além da falha']])}</details>`,
+'Investigação':`<h2>Investigando</h2><p>O mestre descreve o lugar e os <b>pontos de interesse</b>. Na sua vez, escolha um e faça uma ação:</p>
+${T(['Ação','O que faz'],[['Investigar','Escolha uma perícia e diga o dado dela. Você recebe de graça tudo daquela perícia com DT menor ou igual às faces do dado (d8 = até DT 8). Depois pode Aprofundar.'],['Interagir','Algo simples: abrir a gaveta, virar a foto. O mestre conta o que acontece ou pede um teste. Encerra sua vez.'],['Aprofundar: Observar','Escolha outra perícia e receba as informações dela pelo dado, sem rolar e sem custo.'],['Aprofundar: Examinar','Role a perícia que usou. Recebe tudo com DT até o resultado. Se não descobrir nada novo, perde 1 PD.'],['Recapitular','Intuição DT 10 pra juntar as pistas. Uma vez por cena, depois de um sucesso.'],['Compartilhar','Um aliado testa DT 10 como ação livre pra repassar o que sabe.'],['Usar habilidade ou item','Normalmente dá +1 passo no teste ligado a ele.']],true)}
+<p><b>Sobrecarga mental:</b> no fim de cada rodada de investigação, todos podem perder PD. Quanto mais tempo num lugar ruim, mais caro fica ficar ali.</p>`,
+'Desafios de acesso':`<h2>Portas, cadeados e cofres</h2><p>Quando algo está trancado, tem três jeitos de passar. O mestre diz quais valem pra cada tranca.</p>
+<h3>Arrombar</h3><p>Força bruta. Cada tentativa custa <b>1 PV</b> e é um teste de <b>Atletismo</b> contra a DT da tranca. Passando, guarde o valor da <b>RA</b> num total. A tranca abre quando o total chega na <b>PA</b> (pontuação alvo). Crítico soma os dois maiores dados.</p>
+<div class="house">Arrombar faz barulho e pode estragar o que está dentro.</div>
+<h3>Destrancar</h3><p>Técnica. O mestre rola escondido os dados da tranca (por exemplo 3d6): a sequência é a senha. Você monta a mesma quantidade de dados com os números que quiser, e o mestre responde dado por dado: <b>alto</b>, <b>baixo</b> ou <b>exato</b>.</p>
+${T(['Crime','Tentativas por rodada'],[['d4','1'],['d6','2'],['d8','3'],['d10','4'],['d12','5']])}
+<p>Cada tranca tem um limite de tentativas. Passou dele, ela emperra: aí só arrombando ou com a chave.</p>
+<h3>Chave</h3><p>Com o item certo, abre direto.</p>`,
+'Combate':`<h2>Combate</h2><p>Uma ação por rodada, sem iniciativa. A rodada tem três fases; agir numa impede agir nas seguintes. Quem não age em nenhuma perde a rodada. Tudo numa fase acontece ao mesmo tempo, mas fases anteriores vêm antes: derrubar alguém à distância impede o corpo a corpo dele.</p>
+${T(['Fase','O que entra'],[['Geral','Tudo que não é ataque: habilidades, itens, fugir, se mover, investigar'],['Ataque à distância','Atirar, arremessar'],['Ataque corpo a corpo','Golpear e manobras']])}
+<h3>Atacar</h3><p>Luta (corpo a corpo) ou Pontaria (distância) contra <b>DT 7</b>; alcance longo, DT +3. Dano = <b>RA + bônus da arma</b>. Dois personagens se atacando corpo a corpo fazem teste oposto: maior acerta, empate os dois acertam, e ninguém acerta se não chegar a 7. Atirar em quem está num corpo a corpo: −2 passos. Com uma arma em cada mão, dois ataques na mesma ação, mas o dano usa a RB.</p>
+<h3>Ações gerais</h3>${T(['Ação','O que faz'],[['Atrapalhar','Perícia que fizer sentido contra Percepção do alvo. Vencendo, ele tem −1 passo em tudo até o fim da rodada.'],['Defender-se','Acrobacia +1d6 (Luta, se for corpo a corpo) contra um ataque escolhido antes da rolagem. Vencendo, não sofre dano, mas também não causa.'],['Fintar','Enganação contra Intuição. Vencendo, +2 passos no próximo ataque contra o alvo.'],['Mirar','Na próxima rodada, +1d6 nos ataques à distância contra o alvo.'],['Preparar','Declare uma ação e um gatilho. Ela acontece antes do gatilho e pode impedi-lo.'],['Erguer-se / sacar','Ação, ou livre com −1 passo em tudo na rodada.'],['Jogar-se no chão','Livre. Vale a partir da próxima rodada.']],true)}
+<details><summary>Manobras e situações</summary>${T(['Regra','Efeito'],[['Agarrar','Alvo imóvel, −1 passo no ataque. Solta-se com ação e novo teste oposto.'],['Derrubar','Alvo caído. Vencendo por 5+, dano igual à RB.'],['Desarmar','Alvo larga o item. Por 5+, você pega ou arremessa.'],['Empurrar','Alguns metros pra trás. Por 5+, −1 passo no próximo teste dele.'],['Caído','−1 passo em testes físicos. Corpo a corpo contra ele +1 passo; à distância, DT +3.'],['Cobertura','Leve: DT +3. Total: não pode ser atacado.'],['Escuridão ou névoa','Leve: −1 passo pra atacar. Total: −2 passos.'],['Armadura','Ao sofrer dano, gaste 1 ponto de armadura (ação livre) pra reduzir 10.']],true)}</details>`,
+'Ferimentos':`<h2>Quando o corpo ou a mente cedem</h2><p><b>Dano físico</b> tira PV. <b>Dano emocional</b> tira PD.</p>
+<h3>Teste de lesão</h3><p>Chegou a 0 PV, ou levou dano já em 0: <b>Físico + Vigor</b> contra DT 7 (+3 por teste já feito na cena). Crítico, volta com 1 PV. Sucesso, fica <b>inconsciente e morrendo</b> e testa de novo a cada rodada. Falha, rola na tabela de lesões. Falha crítica, morre.</p>
+<h3>Teste de trauma</h3><p>Chegou a 0 PD, ou levou dano emocional já em 0: <b>Emoção + Disciplina</b> contra DT 7 (+3 por teste já feito na cena). Passou, aguentou. Falhou, rola na tabela de traumas.</p>
+<p class="small dim">As duas tabelas somam o bônus do patamar: Veterano +1, Elite +2, Lenda +3.</p>
+<details><summary>Lesões (1d20)</summary>${T(['1d20','Lesão'],[['1–4','Morte súbita'],['5–9','Morte lenta: acorda com 1 PV, age mais uma rodada e morre'],['10','Laceração: −2 PV máximos'],['11','Perde um olho: −1 em Percepção e Pontaria'],['12','Perde uma mão'],['13','Perde um pé: −2 passos pra correr'],['14','Tendão: −2 em Acrobacia'],['15','Músculo: −2 em Atletismo'],['16','Órgão interno: −2 em Vigor'],['17','Órgão sensorial: −2 em Percepção'],['18','Cicatriz: −2 em Carisma, +1 em Intimidar'],['19','Contusão: Físico −1 passo até o fim da cena'],['20+','Adrenalina: volta com 1 PV, sem sequela']])}</details>
+<details><summary>Traumas (1d20)</summary>${T(['1d20','Trauma'],[['1–4','Colapso total: personagem perdido'],['5–6','Estresse pós-traumático: +1 em todo dano emocional'],['7–8','Degradação cognitiva: −1 em Mente'],['9–10','Mácula psíquica: −1 em Emoção'],['11–12','Chaga da alma: −2 PD máximos'],['13–14','Retração: −2 em Carisma e Intuição'],['15–17','Pânico: recebe dado de pavor'],['18–19','Estupor: perde a próxima ação'],['20+','Fôlego: +1 PD, sem sequela']])}</details>`,
+'Medo e relações':`<h2>Medo</h2><p>Algumas coisas te dão um <b>dado de pavor</b> (começa em d6; se receber de novo, sobe um passo). Ele rola junto em todo teste e não soma: <b>anula os seus dados que saírem menores que ele</b> (empate não anula). Se anular todos, é falha crítica.</p>
+${T(['Opção','Como'],[['Vencer','Se o dado de pavor sair 1, o medo passa.'],['Controlar','Antes do teste, gaste 1 PD: o pavor desce 1 passo.'],['Abraçar','Antes do teste, gaste 5 PD: o pavor vira um dado bônus a seu favor.']],true)}
+<h2 style="margin-top:20px">Relações</h2><p>Cada relação pode ser invocada <b>uma vez por missão</b>, descrevendo o sentimento na hora. Escolha um benefício do grau dela:</p>
+${T(['Grau','Benefício (um)'],[['1 · Afinidade','+1d6 num teste ligado à pessoa ou pra ajudá-la'],['2 · Vínculo','+1d8 no teste, ou uma ação pra ela recuperar 2d4 PD'],['3 · Devoção','+1d12 no teste, ou ela recupera 2d6 PD, ou uma ação extra pra salvá-la do perigo']],true)}`,
+'Descanso':`<h2>Interlúdio</h2><p>Entre uma investigação e outra, cada personagem faz <b>duas</b> destas ações:</p>
+${T(['Ação','O que faz'],[['Descansar','Recupera PV conforme o lugar: precário, metade do nível; normal, o nível; confortável, o dobro; luxuoso, o triplo.'],['Relaxar','Recupera PD do mesmo jeito. Cada personagem a mais relaxando junto dá +1 PD pra todos que relaxaram.'],['Consertar item','Conserta um item quebrado; armadura volta com todos os pontos.'],['Exercitar-se','Ganha 1d6 pra um teste de Físico até o fim da missão.'],['Ler','Ganha 1d6 pra um teste de Mente até o fim da missão.']],true)}`,
+'Evolução':`<h2>Subindo de nível</h2><p>O mestre diz quando. Todo nível dá os PV e PD da sua distribuição e <b>2 pontos de perícia</b> (cada ponto sobe uma perícia um passo, até o máximo do patamar).</p>
+${T(['Nível','Ganha','Patamar'],LEVELS.map(([n,g])=>[n,g,PAT[patIx(n)].n+' (perícia até '+PAT[patIx(n)].max+')']))}
+<p><b>Treinamento:</b> aprende uma habilidade nova do seu perfil ou de qualquer vocação, ou aprimora uma que já tem. O mestre também pode dar Treinamento depois de um longo período de esforço.</p><p><b>Aumento de atributo:</b> um atributo sobe um passo, até d12.</p><p><b>Riqueza</b> começa em 1 e sobe 1 por patamar; espaços de compra são o dobro da riqueza.</p>`};
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+document.getElementById('rules').innerHTML=Object.entries(GUIA).map(([k,v])=>`<section class="rule" id="${slug(k)}" aria-label="${k}">${v}</section>`).join('');
+document.getElementById('toc').innerHTML=Object.keys(GUIA).map(k=>`<a href="#${slug(k)}">${k}</a>`).join('');
+const links=[...document.querySelectorAll('#toc a')];
+const secs=[...document.querySelectorAll('section.rule')];
+function mark(){let cur=secs[0];for(const s of secs)if(s.getBoundingClientRect().top<innerHeight*.3)cur=s;
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=secs[secs.length-1];
+ links.forEach(a=>{const on=a.hash==='#'+cur.id;a.classList.toggle('on',on);if(on&&a.parentElement.scrollWidth>a.parentElement.clientWidth)a.scrollIntoView({block:'nearest',inline:'nearest'})})}
+addEventListener('scroll',mark,{passive:true});mark();
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body>
+</html>

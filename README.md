@@ -6,6 +6,7 @@ Site estático (GitHub Pages). As fichas ficam salvas no Supabase, e o mestre v�
 |---|---|
 | `index.html` | Página inicial |
 | `ficha.html` | Ficha de morador |
+| `regras.html` | Regras pros jogadores |
 | `mestre.html` | Mesa do mestre: todas as fichas, com senha |
 | `sync.js` | Salva a ficha na nuvem automaticamente |
 | `config.js` | **Tu preenche:** URL e chave anon do Supabase |
