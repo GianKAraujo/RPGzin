@@ -26,6 +26,7 @@ nav.toc{position:sticky;top:20px;align-self:start;display:flex;flex-direction:co
 nav.toc a{text-decoration:none;color:var(--dim);font-family:"IM Fell English SC",serif;font-size:20px;padding:4px 10px;border-left:2px solid transparent}
 nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--red)}
 nav.toc a:focus-visible{outline:2px solid var(--pd);outline-offset:2px}
+body.embed header{display:none}body.embed .wrap{padding-top:16px}
 section.rule{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:24px 26px;margin-bottom:20px}
 @media (max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);gap:20px}nav.toc{position:sticky;top:0;z-index:5;flex-direction:row;overflow-x:auto;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}nav.toc a{flex:none;white-space:nowrap;border-left:0;border-bottom:2px solid transparent;font-size:18px}nav.toc a.on{border-bottom-color:var(--red)}section.rule{padding:18px 16px}}
 .scroll{overflow-x:auto}
@@ -90,6 +91,7 @@ ${T(['Ação','O que faz'],[['Descansar','Recupera PV conforme o lugar: precári
 'Evolução':`<h2>Subindo de nível</h2><p>O mestre diz quando. Todo nível dá os PV e PD da sua distribuição e <b>2 pontos de perícia</b> (cada ponto sobe uma perícia um passo, até o máximo do patamar).</p>
 ${T(['Nível','Ganha','Patamar'],LEVELS.map(([n,g])=>[n,g,PAT[patIx(n)].n+' (perícia até '+PAT[patIx(n)].max+')']))}
 <p><b>Treinamento:</b> aprende uma habilidade nova do seu perfil ou de qualquer vocação, ou aprimora uma que já tem. O mestre também pode dar Treinamento depois de um longo período de esforço.</p><p><b>Aumento de atributo:</b> um atributo sobe um passo, até d12.</p><p><b>Riqueza</b> começa em 1 e sobe 1 por patamar; espaços de compra são o dobro da riqueza.</p>`};
+if(/[?&]embed/.test(location.search))document.body.classList.add('embed');
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
 document.getElementById('rules').innerHTML=Object.entries(GUIA).map(([k,v])=>`<section class="rule" id="${slug(k)}" aria-label="${k}">${v}</section>`).join('');
 document.getElementById('toc').innerHTML=Object.keys(GUIA).map(k=>`<a href="#${slug(k)}">${k}</a>`).join('');

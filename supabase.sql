@@ -88,6 +88,19 @@ begin
   return p_nivel;
 end $$;
 
+-- Regras só do mestre: o texto vem de migracao-regras-mestre.sql
+create or replace function public.regras_mestre(p_senha text)
+returns text
+language plpgsql security definer set search_path = public
+as $$
+declare h text; r text;
+begin
+  select v into h from public.config where k = 'mestre';
+  if h is null or h <> extensions.crypt(p_senha, h) then raise exception 'senha errada'; end if;
+  select v into r from public.config where k = 'regras_mestre';
+  return coalesce(r, '');
+end $$;
+
 -- Mestre apaga uma ficha (testes, personagens mortos...).
 create or replace function public.apagar_ficha(p_senha text, p_id uuid)
 returns void
@@ -105,8 +118,10 @@ revoke all on function public.carregar_ficha(uuid, text) from public;
 revoke all on function public.listar_fichas(text) from public;
 revoke all on function public.apagar_ficha(text, uuid) from public;
 revoke all on function public.marcar_espiral(text, uuid, int) from public;
+revoke all on function public.regras_mestre(text) from public;
 grant execute on function public.salvar_ficha(uuid, text, text, jsonb) to anon, authenticated;
 grant execute on function public.carregar_ficha(uuid, text) to anon, authenticated;
 grant execute on function public.listar_fichas(text) to anon, authenticated;
 grant execute on function public.apagar_ficha(text, uuid) to anon, authenticated;
 grant execute on function public.marcar_espiral(text, uuid, int) to anon, authenticated;
+grant execute on function public.regras_mestre(text) to anon, authenticated;

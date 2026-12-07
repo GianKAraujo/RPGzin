@@ -53,6 +53,18 @@ ul{margin:0;padding-left:18px}
 details summary{cursor:pointer;color:var(--dim);margin-top:8px}
 .empty{color:var(--dim);text-align:center;padding:60px 0}
 .err{color:var(--red)}
+.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.gm{border-left:3px solid var(--red)}
+.gm h2{margin-bottom:6px}.gm h3{color:var(--dim)}
+.gm table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 12px}
+.gm th{text-align:left;font-family:"IM Fell English SC",serif;font-weight:400;font-size:17px;border-bottom:1px solid var(--ink);padding:6px 8px}
+.gm td{border-bottom:1px solid #2a251f;padding:7px 8px;vertical-align:top}
+.gm td:first-child{white-space:nowrap;font-weight:600}
+.gm p{margin:0 0 10px}
+#rf{width:100%;height:calc(100vh - 120px);border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+
 </style>
 </head>
 <body>
@@ -67,9 +79,14 @@ details summary{cursor:pointer;color:var(--dim);margin-top:8px}
   <section id="main" hidden>
     <header>
       <div><h1>Mesa do mestre</h1><p class="dim small" id="info"></p></div>
-      <div class="bar"><button id="ref">Atualizar</button><button id="out" class="ghost">Sair</button></div>
+      <div class="bar"><div class="seg" role="tablist"><button id="tab-f" class="on" role="tab" aria-selected="true">Fichas</button><button id="tab-r" role="tab" aria-selected="false">Regras</button></div><button id="ref">Atualizar</button><button id="out" class="ghost">Sair</button></div>
     </header>
     <div id="list" class="grid"></div>
+    <div id="rv" hidden>
+      <article class="card gm" id="gm-rules"><p class="dim">Carregando…</p></article>
+      <p class="dim small" style="margin:18px 0 6px">Regras que os jogadores também veem:</p>
+      <iframe id="rf" title="Regras dos jogadores" loading="lazy"></iframe>
+    </div>
   </section>
 </div>
 
@@ -139,6 +156,11 @@ async function load(){
 }
 $('lf').onsubmit=e=>{e.preventDefault();PW=$('pw').value;sessionStorage.setItem('uz-mestre',PW);load()};
 $('ref').onclick=load;
+function tab(r){$('tab-f').classList.toggle('on',!r);$('tab-r').classList.toggle('on',r);$('tab-f').setAttribute('aria-selected',!r);$('tab-r').setAttribute('aria-selected',r);
+  $('list').hidden=r;$('rv').hidden=!r;
+  if(r){if(!$('rf').src)$('rf').src='regras.html?embed';
+    rpc('regras_mestre',{p_senha:PW}).then(h=>{$('gm-rules').innerHTML=h||'<p class="dim">Nenhuma regra do mestre no banco ainda. Rode o migracao-regras-mestre.sql no Supabase.</p>'}).catch(e=>{$('gm-rules').innerHTML='<p class="dim">Não deu pra carregar as regras do mestre. Se ainda não rodou o migracao-regras-mestre.sql no Supabase, rode.</p>'})}}
+$('tab-f').onclick=()=>tab(false);$('tab-r').onclick=()=>tab(true);
 $('out').onclick=()=>{sessionStorage.removeItem('uz-mestre');PW='';clearTimeout(timer);$('main').hidden=true;$('login').hidden=false};
 $('list').onclick=async e=>{const s=e.target.closest('[data-esp]');if(s){try{await rpc('marcar_espiral',{p_senha:PW,p_id:s.dataset.esp,p_nivel:+s.dataset.n});load()}catch(er){alert('Não deu pra mudar: '+er.message)}return}
   const b=e.target.closest('[data-del]');if(!b)return;
